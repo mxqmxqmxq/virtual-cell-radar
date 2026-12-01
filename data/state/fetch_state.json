@@ -2,6 +2,29 @@
   "runs": [
     {
       "fetch_errors": {
+        "hf_papers": "FetchError: hf_papers 2026-12-01: GET https://huggingface.co/api/daily_papers failed: HTTP 400",
+        "openalex": "FetchError: GET https://api.openalex.org/works failed after 4 attempts: HTTP 503"
+      },
+      "fetched": {
+        "arxiv": 0,
+        "biorxiv": 80,
+        "europepmc": 2,
+        "hf_papers": 0,
+        "openalex": 0
+      },
+      "incomplete": {},
+      "kept_after_filter": 20,
+      "llm_api_calls": 19,
+      "llm_errors": 0,
+      "n_duplicates": 1,
+      "n_new": 19,
+      "n_updated": 1,
+      "run_at": "2026-12-01T01:03:08.673194+00:00",
+      "since": "2026-11-28",
+      "until": "2026-12-01"
+    },
+    {
+      "fetch_errors": {
         "hf_papers": "FetchError: hf_papers 2026-11-30: GET https://huggingface.co/api/daily_papers failed: HTTP 400"
       },
       "fetched": {
@@ -70,35 +93,35 @@
       "consecutive_failures": 0,
       "last_error": null,
       "last_fetched": 0,
-      "last_run_at": "2026-11-30T01:02:41.306143+00:00",
-      "last_success_date": "2026-11-30"
+      "last_run_at": "2026-12-01T01:03:08.673194+00:00",
+      "last_success_date": "2026-12-01"
     },
     "biorxiv": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 44,
-      "last_run_at": "2026-11-30T01:02:41.306143+00:00",
-      "last_success_date": "2026-11-30"
+      "last_fetched": 80,
+      "last_run_at": "2026-12-01T01:03:08.673194+00:00",
+      "last_success_date": "2026-12-01"
     },
     "europepmc": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 0,
-      "last_run_at": "2026-11-30T01:02:41.306143+00:00",
-      "last_success_date": "2026-11-30"
+      "last_fetched": 2,
+      "last_run_at": "2026-12-01T01:03:08.673194+00:00",
+      "last_success_date": "2026-12-01"
     },
     "hf_papers": {
-      "consecutive_failures": 1,
-      "last_error": "FetchError: hf_papers 2026-11-30: GET https://huggingface.co/api/daily_papers failed: HTTP 400",
+      "consecutive_failures": 2,
+      "last_error": "FetchError: hf_papers 2026-12-01: GET https://huggingface.co/api/daily_papers failed: HTTP 400",
       "last_fetched": 22,
-      "last_run_at": "2026-11-30T01:02:41.306143+00:00",
+      "last_run_at": "2026-12-01T01:03:08.673194+00:00",
       "last_success_date": "2026-11-29"
     },
     "openalex": {
-      "consecutive_failures": 0,
-      "last_error": null,
+      "consecutive_failures": 1,
+      "last_error": "FetchError: GET https://api.openalex.org/works failed after 4 attempts: HTTP 503",
       "last_fetched": 6,
-      "last_run_at": "2026-11-30T01:02:41.306143+00:00",
+      "last_run_at": "2026-12-01T01:03:08.673194+00:00",
       "last_success_date": "2026-11-30"
     }
   },
