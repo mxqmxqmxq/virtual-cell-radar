@@ -2,6 +2,29 @@
   "runs": [
     {
       "fetch_errors": {
+        "biorxiv": "FetchError: GET https://api.biorxiv.org/details/biorxiv/2026-12-01/2026-12-03/0 failed after 4 attempts: ReadTimeout: The read operation timed out",
+        "hf_papers": "FetchError: hf_papers 2026-12-03: GET https://huggingface.co/api/daily_papers failed: HTTP 400"
+      },
+      "fetched": {
+        "arxiv": 49,
+        "biorxiv": 0,
+        "europepmc": 6,
+        "hf_papers": 0,
+        "openalex": 44
+      },
+      "incomplete": {},
+      "kept_after_filter": 20,
+      "llm_api_calls": 24,
+      "llm_errors": 8,
+      "n_duplicates": 3,
+      "n_new": 17,
+      "n_updated": 2,
+      "run_at": "2026-12-03T01:05:43.873381+00:00",
+      "since": "2026-11-28",
+      "until": "2026-12-03"
+    },
+    {
+      "fetch_errors": {
         "arxiv": "FetchError: GET https://export.arxiv.org/api/query failed: HTTP 403",
         "hf_papers": "FetchError: hf_papers 2026-12-02: GET https://huggingface.co/api/daily_papers failed: HTTP 400"
       },
@@ -113,39 +136,39 @@
   ],
   "sources": {
     "arxiv": {
-      "consecutive_failures": 1,
-      "last_error": "FetchError: GET https://export.arxiv.org/api/query failed: HTTP 403",
-      "last_fetched": 0,
-      "last_run_at": "2026-12-02T01:04:36.062512+00:00",
-      "last_success_date": "2026-12-01"
-    },
-    "biorxiv": {
       "consecutive_failures": 0,
       "last_error": null,
+      "last_fetched": 49,
+      "last_run_at": "2026-12-03T01:05:43.873381+00:00",
+      "last_success_date": "2026-12-03"
+    },
+    "biorxiv": {
+      "consecutive_failures": 1,
+      "last_error": "FetchError: GET https://api.biorxiv.org/details/biorxiv/2026-12-01/2026-12-03/0 failed after 4 attempts: ReadTimeout: The read operation timed out",
       "last_fetched": 131,
-      "last_run_at": "2026-12-02T01:04:36.062512+00:00",
+      "last_run_at": "2026-12-03T01:05:43.873381+00:00",
       "last_success_date": "2026-12-02"
     },
     "europepmc": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 5,
-      "last_run_at": "2026-12-02T01:04:36.062512+00:00",
-      "last_success_date": "2026-12-02"
+      "last_fetched": 6,
+      "last_run_at": "2026-12-03T01:05:43.873381+00:00",
+      "last_success_date": "2026-12-03"
     },
     "hf_papers": {
-      "consecutive_failures": 3,
-      "last_error": "FetchError: hf_papers 2026-12-02: GET https://huggingface.co/api/daily_papers failed: HTTP 400",
+      "consecutive_failures": 4,
+      "last_error": "FetchError: hf_papers 2026-12-03: GET https://huggingface.co/api/daily_papers failed: HTTP 400",
       "last_fetched": 22,
-      "last_run_at": "2026-12-02T01:04:36.062512+00:00",
+      "last_run_at": "2026-12-03T01:05:43.873381+00:00",
       "last_success_date": "2026-11-29"
     },
     "openalex": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 68,
-      "last_run_at": "2026-12-02T01:04:36.062512+00:00",
-      "last_success_date": "2026-12-02"
+      "last_fetched": 44,
+      "last_run_at": "2026-12-03T01:05:43.873381+00:00",
+      "last_success_date": "2026-12-03"
     }
   },
   "version": 1
