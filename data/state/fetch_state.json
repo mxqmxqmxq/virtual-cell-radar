@@ -1,6 +1,26 @@
 {
   "runs": [
     {
+      "fetch_errors": {},
+      "fetched": {
+        "arxiv": 28,
+        "biorxiv": 83,
+        "europepmc": 11,
+        "hf_papers": 250,
+        "openalex": 45
+      },
+      "incomplete": {},
+      "kept_after_filter": 36,
+      "llm_api_calls": 24,
+      "llm_errors": 8,
+      "n_duplicates": 9,
+      "n_new": 27,
+      "n_updated": 3,
+      "run_at": "2026-12-12T01:04:23.443518+00:00",
+      "since": "2026-12-05",
+      "until": "2026-12-12"
+    },
+    {
       "fetch_errors": {
         "hf_papers": "FetchError: hf_papers 2026-12-11: GET https://huggingface.co/api/daily_papers failed: HTTP 400"
       },
@@ -292,37 +312,37 @@
     "arxiv": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 18,
-      "last_run_at": "2026-12-11T01:03:29.041096+00:00",
-      "last_success_date": "2026-12-11"
+      "last_fetched": 28,
+      "last_run_at": "2026-12-12T01:04:23.443518+00:00",
+      "last_success_date": "2026-12-12"
     },
     "biorxiv": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 112,
-      "last_run_at": "2026-12-11T01:03:29.041096+00:00",
-      "last_success_date": "2026-12-11"
+      "last_fetched": 83,
+      "last_run_at": "2026-12-12T01:04:23.443518+00:00",
+      "last_success_date": "2026-12-12"
     },
     "europepmc": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 16,
-      "last_run_at": "2026-12-11T01:03:29.041096+00:00",
-      "last_success_date": "2026-12-11"
+      "last_fetched": 11,
+      "last_run_at": "2026-12-12T01:04:23.443518+00:00",
+      "last_success_date": "2026-12-12"
     },
     "hf_papers": {
-      "consecutive_failures": 5,
-      "last_error": "FetchError: hf_papers 2026-12-11: GET https://huggingface.co/api/daily_papers failed: HTTP 400",
+      "consecutive_failures": 0,
+      "last_error": null,
       "last_fetched": 250,
-      "last_run_at": "2026-12-11T01:03:29.041096+00:00",
-      "last_success_date": "2026-12-06"
+      "last_run_at": "2026-12-12T01:04:23.443518+00:00",
+      "last_success_date": "2026-12-12"
     },
     "openalex": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 57,
-      "last_run_at": "2026-12-11T01:03:29.041096+00:00",
-      "last_success_date": "2026-12-11"
+      "last_fetched": 45,
+      "last_run_at": "2026-12-12T01:04:23.443518+00:00",
+      "last_success_date": "2026-12-12"
     }
   },
   "version": 1
