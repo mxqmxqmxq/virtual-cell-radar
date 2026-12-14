@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-11-15T11:48:03Z",
+  "fetched_at": "2026-12-14T01:12:37Z",
   "repos": {
     "aaronwtr/perteval": {
       "full_name": "aaronwtr/PertEval",
@@ -9,11 +9,15 @@
       "archived": false,
       "license": "MIT",
       "language": "Python",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
+          "stars": 42
+        },
+        {
+          "date": "2026-12-14",
           "stars": 42
         }
       ]
@@ -21,102 +25,126 @@
     "altoslabs/perturbench": {
       "full_name": "altoslabs/perturbench",
       "html_url": "https://github.com/altoslabs/perturbench",
-      "stars": 102,
+      "stars": 105,
       "pushed_at": "2026-08-10T15:09:43Z",
       "archived": false,
       "license": "NOASSERTION",
       "language": "Jupyter Notebook",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
           "stars": 102
+        },
+        {
+          "date": "2026-12-14",
+          "stars": 105
         }
       ]
     },
     "arcinstitute/arc-virtual-cell-atlas": {
       "full_name": "ArcInstitute/arc-virtual-cell-atlas",
       "html_url": "https://github.com/ArcInstitute/arc-virtual-cell-atlas",
-      "stars": 654,
+      "stars": 676,
       "pushed_at": "2026-10-29T04:28:31Z",
       "archived": false,
       "license": null,
       "language": "Jupyter Notebook",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
           "stars": 654
+        },
+        {
+          "date": "2026-12-14",
+          "stars": 676
         }
       ]
     },
     "arcinstitute/cell-eval": {
       "full_name": "ArcInstitute/cell-eval",
       "html_url": "https://github.com/ArcInstitute/cell-eval",
-      "stars": 167,
+      "stars": 172,
       "pushed_at": "2026-07-27T22:51:17Z",
       "archived": false,
       "license": "MIT",
       "language": "Python",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
           "stars": 167
+        },
+        {
+          "date": "2026-12-14",
+          "stars": 172
         }
       ]
     },
     "arcinstitute/cell-load": {
       "full_name": "ArcInstitute/cell-load",
       "html_url": "https://github.com/ArcInstitute/cell-load",
-      "stars": 56,
+      "stars": 58,
       "pushed_at": "2026-07-18T19:46:40Z",
       "archived": false,
       "license": "MIT",
       "language": "Python",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
           "stars": 56
+        },
+        {
+          "date": "2026-12-14",
+          "stars": 58
         }
       ]
     },
     "arcinstitute/state": {
       "full_name": "ArcInstitute/state",
       "html_url": "https://github.com/ArcInstitute/state",
-      "stars": 746,
+      "stars": 758,
       "pushed_at": "2026-07-24T00:53:03Z",
       "archived": false,
       "license": "NOASSERTION",
       "language": "Python",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
           "stars": 746
+        },
+        {
+          "date": "2026-12-14",
+          "stars": 758
         }
       ]
     },
     "biomap-research/scfoundation": {
       "full_name": "biomap-research/scFoundation",
       "html_url": "https://github.com/biomap-research/scFoundation",
-      "stars": 433,
+      "stars": 435,
       "pushed_at": "2025-11-23T08:31:22Z",
       "archived": false,
       "license": "Apache-2.0",
       "language": "Jupyter Notebook",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
           "stars": 433
+        },
+        {
+          "date": "2026-12-14",
+          "stars": 435
         }
       ]
     },
@@ -124,15 +152,19 @@
       "full_name": "biomed-AI/CellFM",
       "html_url": "https://github.com/biomed-AI/CellFM",
       "stars": 117,
-      "pushed_at": "2026-09-07T09:48:59Z",
+      "pushed_at": "2026-11-23T05:13:36Z",
       "archived": false,
       "license": "NOASSERTION",
       "language": "Jupyter Notebook",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
+          "stars": 117
+        },
+        {
+          "date": "2026-12-14",
           "stars": 117
         }
       ]
@@ -140,153 +172,189 @@
     "bm2-lab/scperturbench": {
       "full_name": "bm2-lab/scPerturBench",
       "html_url": "https://github.com/bm2-lab/scPerturBench",
-      "stars": 110,
+      "stars": 113,
       "pushed_at": "2026-10-22T03:25:03Z",
       "archived": false,
       "license": "GPL-3.0",
       "language": "Python",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
           "stars": 110
+        },
+        {
+          "date": "2026-12-14",
+          "stars": 113
         }
       ]
     },
     "boom5426/awesome-virtual-cell": {
       "full_name": "Boom5426/Awesome-Virtual-Cell",
       "html_url": "https://github.com/Boom5426/Awesome-Virtual-Cell",
-      "stars": 337,
-      "pushed_at": "2026-10-28T05:14:23Z",
+      "stars": 346,
+      "pushed_at": "2026-12-09T02:28:39Z",
       "archived": false,
       "license": null,
       "language": "HTML",
-      "fetched_at": "2026-11-15T11:48:03Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-15",
           "stars": 337
+        },
+        {
+          "date": "2026-12-14",
+          "stars": 346
         }
       ]
     },
     "bowang-lab/scgpt": {
       "full_name": "bowang-lab/scGPT",
       "html_url": "https://github.com/bowang-lab/scGPT",
-      "stars": 1666,
+      "stars": 1689,
       "pushed_at": "2026-04-29T17:41:42Z",
       "archived": false,
       "license": "MIT",
       "language": "Jupyter Notebook",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
           "stars": 1666
+        },
+        {
+          "date": "2026-12-14",
+          "stars": 1689
         }
       ]
     },
     "bunnech/cellot": {
       "full_name": "bunnech/cellot",
       "html_url": "https://github.com/bunnech/cellot",
-      "stars": 182,
+      "stars": 183,
       "pushed_at": "2024-10-31T23:34:58Z",
       "archived": false,
       "license": "BSD-3-Clause",
       "language": "Python",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
           "stars": 182
+        },
+        {
+          "date": "2026-12-14",
+          "stars": 183
         }
       ]
     },
     "cantinilab/scprint": {
       "full_name": "cantinilab/scPRINT",
       "html_url": "https://github.com/cantinilab/scPRINT",
-      "stars": 164,
+      "stars": 165,
       "pushed_at": "2026-08-11T10:12:46Z",
       "archived": false,
       "license": "GPL-3.0",
       "language": "Jupyter Notebook",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
           "stars": 164
+        },
+        {
+          "date": "2026-12-14",
+          "stars": 165
         }
       ]
     },
     "chanzuckerberg/cellxgene-census": {
       "full_name": "chanzuckerberg/cellxgene-census",
       "html_url": "https://github.com/chanzuckerberg/cellxgene-census",
-      "stars": 130,
+      "stars": 132,
       "pushed_at": "2026-08-04T22:30:14Z",
       "archived": false,
       "license": "MIT",
       "language": "Jupyter Notebook",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
           "stars": 130
+        },
+        {
+          "date": "2026-12-14",
+          "stars": 132
         }
       ]
     },
     "czi-ai/transcriptformer": {
       "full_name": "czi-ai/transcriptformer",
       "html_url": "https://github.com/czi-ai/transcriptformer",
-      "stars": 170,
-      "pushed_at": "2025-11-06T21:11:44Z",
+      "stars": 174,
+      "pushed_at": "2026-11-23T19:26:21Z",
       "archived": false,
       "license": "MIT",
       "language": "Jupyter Notebook",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
           "stars": 170
+        },
+        {
+          "date": "2026-12-14",
+          "stars": 174
         }
       ]
     },
     "facebookresearch/cpa": {
       "full_name": "facebookresearch/CPA",
       "html_url": "https://github.com/facebookresearch/CPA",
-      "stars": 186,
+      "stars": 185,
       "pushed_at": "2023-09-07T16:24:38Z",
       "archived": true,
       "license": "MIT",
       "language": "Jupyter Notebook",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
           "stars": 186
+        },
+        {
+          "date": "2026-12-14",
+          "stars": 185
         }
       ]
     },
     "jump-cellpainting/datasets": {
       "full_name": "jump-cellpainting/datasets",
       "html_url": "https://github.com/jump-cellpainting/datasets",
-      "stars": 194,
-      "pushed_at": "2026-11-09T18:28:57Z",
+      "stars": 195,
+      "pushed_at": "2026-11-23T18:36:09Z",
       "archived": false,
       "license": "BSD-3-Clause",
       "language": "Shell",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
           "stars": 194
+        },
+        {
+          "date": "2026-12-14",
+          "stars": 195
         }
       ]
     },
@@ -298,11 +366,15 @@
       "archived": false,
       "license": "BSD-3-Clause",
       "language": "Python",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
+          "stars": 102
+        },
+        {
+          "date": "2026-12-14",
           "stars": 102
         }
       ]
@@ -310,17 +382,21 @@
     "omicsml/awesome-foundation-model-single-cell-papers": {
       "full_name": "OmicsML/awesome-foundation-model-single-cell-papers",
       "html_url": "https://github.com/OmicsML/awesome-foundation-model-single-cell-papers",
-      "stars": 603,
-      "pushed_at": "2026-11-13T19:24:59Z",
+      "stars": 618,
+      "pushed_at": "2026-11-23T01:50:03Z",
       "archived": false,
       "license": "MIT",
       "language": null,
-      "fetched_at": "2026-11-15T11:48:03Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-15",
           "stars": 603
+        },
+        {
+          "date": "2026-12-14",
+          "stars": 618
         }
       ]
     },
@@ -332,11 +408,15 @@
       "archived": false,
       "license": "BSD-2-Clause",
       "language": "Jupyter Notebook",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
+          "stars": 109
+        },
+        {
+          "date": "2026-12-14",
           "stars": 109
         }
       ]
@@ -344,17 +424,21 @@
     "openproblems-bio/openproblems": {
       "full_name": "openproblems-bio/openproblems",
       "html_url": "https://github.com/openproblems-bio/openproblems",
-      "stars": 443,
-      "pushed_at": "2026-10-02T06:13:45Z",
+      "stars": 448,
+      "pushed_at": "2026-12-10T13:58:13Z",
       "archived": false,
       "license": "MIT",
       "language": "TeX",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
           "stars": 443
+        },
+        {
+          "date": "2026-12-14",
+          "stars": 448
         }
       ]
     },
@@ -378,17 +462,21 @@
     "scverse/cellrank": {
       "full_name": "scverse/cellrank",
       "html_url": "https://github.com/scverse/cellrank",
-      "stars": 460,
-      "pushed_at": "2026-11-13T15:51:30Z",
+      "stars": 459,
+      "pushed_at": "2026-12-11T17:19:08Z",
       "archived": false,
       "license": "BSD-3-Clause",
       "language": "Python",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
           "stars": 460
+        },
+        {
+          "date": "2026-12-14",
+          "stars": 459
         }
       ]
     },
@@ -446,68 +534,84 @@
     "scverse/pertpy": {
       "full_name": "scverse/pertpy",
       "html_url": "https://github.com/scverse/pertpy",
-      "stars": 360,
-      "pushed_at": "2026-11-12T17:28:32Z",
+      "stars": 362,
+      "pushed_at": "2026-12-10T16:05:10Z",
       "archived": false,
       "license": "MIT",
       "language": "Python",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
           "stars": 360
+        },
+        {
+          "date": "2026-12-14",
+          "stars": 362
         }
       ]
     },
     "scverse/scanpy": {
       "full_name": "scverse/scanpy",
       "html_url": "https://github.com/scverse/scanpy",
-      "stars": 2615,
-      "pushed_at": "2026-11-13T15:18:52Z",
+      "stars": 2641,
+      "pushed_at": "2026-12-11T13:03:30Z",
       "archived": false,
       "license": "BSD-3-Clause",
       "language": "Python",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
           "stars": 2615
+        },
+        {
+          "date": "2026-12-14",
+          "stars": 2641
         }
       ]
     },
     "scverse/scvi-tools": {
       "full_name": "scverse/scvi-tools",
       "html_url": "https://github.com/scverse/scvi-tools",
-      "stars": 1727,
-      "pushed_at": "2026-11-13T16:48:37Z",
+      "stars": 1743,
+      "pushed_at": "2026-12-09T05:59:43Z",
       "archived": false,
       "license": "BSD-3-Clause",
       "language": "Python",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
           "stars": 1727
+        },
+        {
+          "date": "2026-12-14",
+          "stars": 1743
         }
       ]
     },
     "scverse/spatialdata": {
       "full_name": "scverse/spatialdata",
       "html_url": "https://github.com/scverse/spatialdata",
-      "stars": 410,
-      "pushed_at": "2026-11-13T14:41:19Z",
+      "stars": 413,
+      "pushed_at": "2026-12-10T17:38:44Z",
       "archived": false,
       "license": "BSD-3-Clause",
       "language": "Python",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
           "stars": 410
+        },
+        {
+          "date": "2026-12-14",
+          "stars": 413
         }
       ]
     },
@@ -531,17 +635,21 @@
     "seandavi/awesome-single-cell": {
       "full_name": "seandavi/awesome-single-cell",
       "html_url": "https://github.com/seandavi/awesome-single-cell",
-      "stars": 3893,
-      "pushed_at": "2026-11-13T11:58:11Z",
+      "stars": 3904,
+      "pushed_at": "2026-12-08T19:31:01Z",
       "archived": false,
       "license": "MIT",
       "language": null,
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
           "stars": 3893
+        },
+        {
+          "date": "2026-12-14",
+          "stars": 3904
         }
       ]
     },
@@ -565,153 +673,189 @@
     "snap-stanford/gears": {
       "full_name": "snap-stanford/GEARS",
       "html_url": "https://github.com/snap-stanford/GEARS",
-      "stars": 426,
+      "stars": 437,
       "pushed_at": "2025-02-01T09:35:37Z",
       "archived": false,
       "license": "MIT",
       "language": "Python",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
           "stars": 426
+        },
+        {
+          "date": "2026-12-14",
+          "stars": 437
         }
       ]
     },
     "snap-stanford/uce": {
       "full_name": "snap-stanford/UCE",
       "html_url": "https://github.com/snap-stanford/UCE",
-      "stars": 355,
+      "stars": 360,
       "pushed_at": "2026-07-08T17:49:55Z",
       "archived": false,
       "license": "MIT",
       "language": "Python",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
           "stars": 355
+        },
+        {
+          "date": "2026-12-14",
+          "stars": 360
         }
       ]
     },
     "tahoebio/tahoe-x1": {
       "full_name": "tahoebio/tahoe-x1",
       "html_url": "https://github.com/tahoebio/tahoe-x1",
-      "stars": 168,
+      "stars": 169,
       "pushed_at": "2026-08-25T16:20:35Z",
       "archived": false,
       "license": "Apache-2.0",
       "language": "Python",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
           "stars": 168
+        },
+        {
+          "date": "2026-12-14",
+          "stars": 169
         }
       ]
     },
     "tencentailabhealthcare/scbert": {
       "full_name": "TencentAILabHealthcare/scBERT",
       "html_url": "https://github.com/TencentAILabHealthcare/scBERT",
-      "stars": 363,
+      "stars": 364,
       "pushed_at": "2023-12-13T08:42:37Z",
       "archived": false,
       "license": "GPL-3.0",
       "language": "Python",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
           "stars": 363
+        },
+        {
+          "date": "2026-12-14",
+          "stars": 364
         }
       ]
     },
     "theislab/cellflow": {
       "full_name": "theislab/CellFlow",
       "html_url": "https://github.com/theislab/CellFlow",
-      "stars": 168,
-      "pushed_at": "2026-11-09T20:06:04Z",
+      "stars": 175,
+      "pushed_at": "2026-12-07T21:03:13Z",
       "archived": false,
       "license": "MIT",
       "language": "Python",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
           "stars": 168
+        },
+        {
+          "date": "2026-12-14",
+          "stars": 175
         }
       ]
     },
     "theislab/chemcpa": {
       "full_name": "theislab/chemCPA",
       "html_url": "https://github.com/theislab/chemCPA",
-      "stars": 163,
-      "pushed_at": "2025-02-06T15:11:37Z",
+      "stars": 165,
+      "pushed_at": "2026-11-29T19:23:19Z",
       "archived": false,
       "license": "MIT",
       "language": "Jupyter Notebook",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
           "stars": 163
+        },
+        {
+          "date": "2026-12-14",
+          "stars": 165
         }
       ]
     },
     "theislab/nicheformer": {
       "full_name": "theislab/nicheformer",
       "html_url": "https://github.com/theislab/nicheformer",
-      "stars": 179,
+      "stars": 181,
       "pushed_at": "2025-11-23T13:38:26Z",
       "archived": false,
       "license": "BSD-3-Clause",
       "language": "Jupyter Notebook",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
           "stars": 179
+        },
+        {
+          "date": "2026-12-14",
+          "stars": 181
         }
       ]
     },
     "theislab/scgen": {
       "full_name": "theislab/scgen",
       "html_url": "https://github.com/theislab/scgen",
-      "stars": 363,
+      "stars": 365,
       "pushed_at": "2024-12-05T12:08:14Z",
       "archived": false,
       "license": "GPL-3.0",
       "language": "Python",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
           "stars": 363
+        },
+        {
+          "date": "2026-12-14",
+          "stars": 365
         }
       ]
     },
     "vandijklab/cell2sentence": {
       "full_name": "vandijklab/cell2sentence",
       "html_url": "https://github.com/vandijklab/cell2sentence",
-      "stars": 896,
+      "stars": 905,
       "pushed_at": "2026-10-06T17:08:54Z",
       "archived": false,
       "license": "Apache-2.0",
       "language": "Jupyter Notebook",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
           "stars": 896
+        },
+        {
+          "date": "2026-12-14",
+          "stars": 905
         }
       ]
     },
@@ -723,11 +867,15 @@
       "archived": false,
       "license": null,
       "language": "Jupyter Notebook",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
+          "stars": 125
+        },
+        {
+          "date": "2026-12-14",
           "stars": 125
         }
       ]
@@ -735,17 +883,21 @@
     "yiqunchen/genept": {
       "full_name": "yiqunchen/GenePT",
       "html_url": "https://github.com/yiqunchen/GenePT",
-      "stars": 326,
+      "stars": 329,
       "pushed_at": "2024-03-18T19:27:27Z",
       "archived": false,
       "license": null,
       "language": "Jupyter Notebook",
-      "fetched_at": "2026-11-14T19:29:00Z",
+      "fetched_at": "2026-12-14T01:12:37Z",
       "status": "ok",
       "history": [
         {
           "date": "2026-11-14",
           "stars": 326
+        },
+        {
+          "date": "2026-12-14",
+          "stars": 329
         }
       ]
     }
