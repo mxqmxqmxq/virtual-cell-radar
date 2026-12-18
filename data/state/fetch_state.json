@@ -2,6 +2,29 @@
   "runs": [
     {
       "fetch_errors": {
+        "biorxiv": "FetchError: GET https://api.biorxiv.org/details/biorxiv/2026-12-16/2026-12-18/0 failed after 4 attempts: ReadTimeout: The read operation timed out",
+        "hf_papers": "FetchError: hf_papers 2026-12-18: GET https://huggingface.co/api/daily_papers failed: HTTP 400"
+      },
+      "fetched": {
+        "arxiv": 40,
+        "biorxiv": 0,
+        "europepmc": 31,
+        "hf_papers": 0,
+        "openalex": 84
+      },
+      "incomplete": {},
+      "kept_after_filter": 30,
+      "llm_api_calls": 24,
+      "llm_errors": 8,
+      "n_duplicates": 8,
+      "n_new": 22,
+      "n_updated": 7,
+      "run_at": "2026-12-18T01:04:21.656013+00:00",
+      "since": "2026-12-12",
+      "until": "2026-12-18"
+    },
+    {
+      "fetch_errors": {
         "arxiv": "FetchError: GET https://export.arxiv.org/api/query failed after 4 attempts: ReadTimeout: The read operation timed out",
         "europepmc": "FetchError: GET https://www.ebi.ac.uk/europepmc/webservices/rest/search failed after 4 attempts: HTTP 503",
         "hf_papers": "FetchError: hf_papers 2026-12-17: GET https://huggingface.co/api/daily_papers failed: HTTP 400"
@@ -424,39 +447,39 @@
   ],
   "sources": {
     "arxiv": {
-      "consecutive_failures": 1,
-      "last_error": "FetchError: GET https://export.arxiv.org/api/query failed after 4 attempts: ReadTimeout: The read operation timed out",
-      "last_fetched": 18,
-      "last_run_at": "2026-12-17T01:03:55.584348+00:00",
-      "last_success_date": "2026-12-16"
-    },
-    "biorxiv": {
       "consecutive_failures": 0,
       "last_error": null,
+      "last_fetched": 40,
+      "last_run_at": "2026-12-18T01:04:21.656013+00:00",
+      "last_success_date": "2026-12-18"
+    },
+    "biorxiv": {
+      "consecutive_failures": 1,
+      "last_error": "FetchError: GET https://api.biorxiv.org/details/biorxiv/2026-12-16/2026-12-18/0 failed after 4 attempts: ReadTimeout: The read operation timed out",
       "last_fetched": 181,
-      "last_run_at": "2026-12-17T01:03:55.584348+00:00",
+      "last_run_at": "2026-12-18T01:04:21.656013+00:00",
       "last_success_date": "2026-12-17"
     },
     "europepmc": {
-      "consecutive_failures": 1,
-      "last_error": "FetchError: GET https://www.ebi.ac.uk/europepmc/webservices/rest/search failed after 4 attempts: HTTP 503",
-      "last_fetched": 13,
-      "last_run_at": "2026-12-17T01:03:55.584348+00:00",
-      "last_success_date": "2026-12-16"
+      "consecutive_failures": 0,
+      "last_error": null,
+      "last_fetched": 31,
+      "last_run_at": "2026-12-18T01:04:21.656013+00:00",
+      "last_success_date": "2026-12-18"
     },
     "hf_papers": {
-      "consecutive_failures": 4,
-      "last_error": "FetchError: hf_papers 2026-12-17: GET https://huggingface.co/api/daily_papers failed: HTTP 400",
+      "consecutive_failures": 5,
+      "last_error": "FetchError: hf_papers 2026-12-18: GET https://huggingface.co/api/daily_papers failed: HTTP 400",
       "last_fetched": 50,
-      "last_run_at": "2026-12-17T01:03:55.584348+00:00",
+      "last_run_at": "2026-12-18T01:04:21.656013+00:00",
       "last_success_date": "2026-12-13"
     },
     "openalex": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 47,
-      "last_run_at": "2026-12-17T01:03:55.584348+00:00",
-      "last_success_date": "2026-12-17"
+      "last_fetched": 84,
+      "last_run_at": "2026-12-18T01:04:21.656013+00:00",
+      "last_success_date": "2026-12-18"
     }
   },
   "version": 1
