@@ -1,6 +1,26 @@
 {
   "runs": [
     {
+      "fetch_errors": {},
+      "fetched": {
+        "arxiv": 0,
+        "biorxiv": 186,
+        "europepmc": 2,
+        "hf_papers": 50,
+        "openalex": 40
+      },
+      "incomplete": {},
+      "kept_after_filter": 45,
+      "llm_api_calls": 24,
+      "llm_errors": 8,
+      "n_duplicates": 11,
+      "n_new": 34,
+      "n_updated": 6,
+      "run_at": "2026-12-20T01:04:23.150618+00:00",
+      "since": "2026-12-16",
+      "until": "2026-12-20"
+    },
+    {
       "fetch_errors": {
         "biorxiv": "FetchError: GET https://api.biorxiv.org/details/biorxiv/2026-12-16/2026-12-19/0 failed after 4 attempts: ReadTimeout: The read operation timed out"
       },
@@ -471,37 +491,37 @@
     "arxiv": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 24,
-      "last_run_at": "2026-12-19T01:03:49.941452+00:00",
-      "last_success_date": "2026-12-19"
+      "last_fetched": 0,
+      "last_run_at": "2026-12-20T01:04:23.150618+00:00",
+      "last_success_date": "2026-12-20"
     },
     "biorxiv": {
-      "consecutive_failures": 2,
-      "last_error": "FetchError: GET https://api.biorxiv.org/details/biorxiv/2026-12-16/2026-12-19/0 failed after 4 attempts: ReadTimeout: The read operation timed out",
-      "last_fetched": 181,
-      "last_run_at": "2026-12-19T01:03:49.941452+00:00",
-      "last_success_date": "2026-12-17"
+      "consecutive_failures": 0,
+      "last_error": null,
+      "last_fetched": 186,
+      "last_run_at": "2026-12-20T01:04:23.150618+00:00",
+      "last_success_date": "2026-12-20"
     },
     "europepmc": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 5,
-      "last_run_at": "2026-12-19T01:03:49.941452+00:00",
-      "last_success_date": "2026-12-19"
+      "last_fetched": 2,
+      "last_run_at": "2026-12-20T01:04:23.150618+00:00",
+      "last_success_date": "2026-12-20"
     },
     "hf_papers": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 231,
-      "last_run_at": "2026-12-19T01:03:49.941452+00:00",
-      "last_success_date": "2026-12-19"
+      "last_fetched": 50,
+      "last_run_at": "2026-12-20T01:04:23.150618+00:00",
+      "last_success_date": "2026-12-20"
     },
     "openalex": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 53,
-      "last_run_at": "2026-12-19T01:03:49.941452+00:00",
-      "last_success_date": "2026-12-19"
+      "last_fetched": 40,
+      "last_run_at": "2026-12-20T01:04:23.150618+00:00",
+      "last_success_date": "2026-12-20"
     }
   },
   "version": 1
