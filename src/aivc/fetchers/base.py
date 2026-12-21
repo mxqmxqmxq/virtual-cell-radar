@@ -14,10 +14,14 @@ class FetchError(Exception):
     pass
 
 
-def build_client(http_cfg: Any) -> httpx.Client:
+def build_client(
+    http_cfg: Any,
+    *,
+    timeout: float | httpx.Timeout | None = None,
+) -> httpx.Client:
     return httpx.Client(
         headers={"User-Agent": http_cfg.user_agent},
-        timeout=http_cfg.timeout,
+        timeout=http_cfg.timeout if timeout is None else timeout,
         follow_redirects=True,
     )
 

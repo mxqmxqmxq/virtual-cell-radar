@@ -16,6 +16,7 @@ from typing import Annotated, Any
 
 from pydantic import BaseModel, Field, ValidationError
 
+from .agy_cli import AgyCLIClient
 from .claude_cli import ClaudeCLIClient, cli_available
 from .config import AppConfig
 from .models import LLMAnnotation, Paper
@@ -356,6 +357,8 @@ class LLMScorer:
             log.warning("LLM 已停用: %s", self._disabled)
         if client is None and self.backend == "claude_cli":
             self._client = ClaudeCLIClient(cfg.llm.cli_command, cfg.llm.cli_timeout)
+        elif client is None and self.backend == "agy_cli":
+            self._client = AgyCLIClient(cfg.llm.agy_command, cfg.llm.agy_timeout, cfg.llm.agy_model)
         self._lock = threading.Lock()
         self._consec_errors = 0
         self._warned = False
@@ -365,6 +368,7 @@ class LLMScorer:
         want = (self.cfg.llm.backend or "auto").lower()
         if self._client is not None:
             return "injected"
+        has_agy = cli_available(self.cfg.llm.agy_command)
         has_cli = cli_available(self.cfg.llm.cli_command)
         oa_key = os.environ.get(self.cfg.llm.openai_api_key_env) or None
         self._openai_key = oa_key
@@ -372,6 +376,8 @@ class LLMScorer:
         oa_ok = bool(oa_key) or "localhost" in url or "127.0.0.1" in url
         if want == "api":
             return "api" if self._api_key else None
+        if want == "agy_cli":
+            return "agy_cli" if has_agy else None
         if want == "claude_cli":
             return "claude_cli" if has_cli else None
         if want == "openai_compat":
@@ -380,17 +386,21 @@ class LLMScorer:
             return "api"
         if oa_key:
             return "openai_compat"
+        if has_agy:
+            return "agy_cli"
         return "claude_cli" if has_cli else None
 
     @property
     def effective_model(self) -> str:
         if self.backend == "openai_compat" and self.cfg.llm.openai_model:
             return self.cfg.llm.openai_model
+        if self.backend == "agy_cli":
+            return self.cfg.llm.agy_model
         return self.cfg.llm.model
 
     @property
     def _key_backend(self) -> str:
-        return self.backend if self.backend in ("api", "claude_cli", "openai_compat") else "api"
+        return self.backend if self.backend in ("api", "agy_cli", "claude_cli", "openai_compat") else "api"
 
     def _key(self, p: Paper) -> str:
         return cache_key(p, self.effective_model, self.cfg.llm.prompt_version, self._key_backend)
@@ -427,7 +437,7 @@ class LLMScorer:
     def complete_structured(self, *, system: str, user: str, tool: dict,
                             model: str | None = None, max_tokens: int | None = None) -> dict | None:
         """单次结构化调用（强制 tool_use），返回 tool input；不可用或出错返回 None。"""
-        if not self.available:
+        if not self.available or self._disabled:
             return None
         try:
             client = self._get_client()
@@ -447,6 +457,11 @@ class LLMScorer:
                 return None
             return block.input
         except Exception as e:  # noqa: BLE001
+            if _is_fatal(e):
+                with self._lock:
+                    if not self._disabled:
+                        self._disabled = f"{type(e).__name__}: {str(e)[:150]}"
+                        log.warning("LLM 致命错误，本次运行停用: %s", self._disabled)
             log.warning("complete_structured 失败: %s: %s", type(e).__name__, str(e)[:150])
             return None
 
@@ -458,9 +473,11 @@ class LLMScorer:
         todo: list[int] = []
 
         if not self.available:
-            log.warning("没有可用的打分后端（未配置 ANTHROPIC_API_KEY，也找不到 claude 命令），跳过 LLM 打分")
+            log.warning("没有可用的打分后端（未配置 API key，也找不到 agy/claude 命令），跳过 LLM 打分")
+        elif self.backend == "agy_cli":
+            log.info("使用本机 Antigravity CLI（agy）打分，模型 %s", self.effective_model)
         elif self.backend == "claude_cli":
-            log.info("使用本机 Claude Code（claude -p）打分，模型 %s", cfg.llm.model)
+            log.info("使用本机 Claude Code（claude -p）打分，模型 %s", self.effective_model)
 
         for i, p in enumerate(papers):
             try:

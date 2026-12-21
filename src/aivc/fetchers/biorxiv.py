@@ -18,6 +18,14 @@ log = logging.getLogger("aivc.fetchers.biorxiv")
 
 _DOI_RE = re.compile(r"^10\.\d{4,9}/\S+$", re.IGNORECASE)
 _NO_RESULT_HINTS = ("no posts", "no result", "no articles", "not found")
+DEFAULT_READ_TIMEOUT = 90.0
+
+
+def _build_rxiv_client(cfg: Any, http_cfg: Any) -> httpx.Client:
+    base_timeout = float(getattr(http_cfg, "timeout", 30.0))
+    cfg_read = getattr(cfg, "read_timeout", None)
+    read_timeout = float(cfg_read) if cfg_read is not None else max(base_timeout, DEFAULT_READ_TIMEOUT)
+    return build_client(http_cfg, timeout=httpx.Timeout(base_timeout, read=read_timeout))
 
 
 def _parse_date(s: Any) -> date | None:
@@ -123,7 +131,7 @@ class BiorxivFetcher:
     ):
         self.cfg = cfg
         self.http_cfg = http_cfg
-        self.client = client or build_client(http_cfg)
+        self.client = client or _build_rxiv_client(cfg, http_cfg)
         self.sleep = sleep
         self.today = today
         self.name = cfg.server

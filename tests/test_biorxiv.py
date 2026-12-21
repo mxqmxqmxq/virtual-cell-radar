@@ -261,3 +261,38 @@ def test_pubs_requested_even_when_details_empty():
     assert any("/pubs/" in r.url.path for r in reqs)
     assert len(f.last_published_links) == 2
     assert f.last_incomplete is False and f.last_warning is None
+
+
+def test_default_client_uses_extended_read_timeout():
+    f = BiorxivFetcher(make_cfg(), HTTP)
+    try:
+        assert f.client.timeout.read == 90.0
+        assert f.client.timeout.connect == 5.0
+    finally:
+        f.client.close()
+
+    custom_cfg = make_cfg()
+    custom_cfg.read_timeout = 75.0
+    f2 = BiorxivFetcher(custom_cfg, HTTP)
+    try:
+        assert f2.client.timeout.read == 75.0
+        assert f2.client.timeout.connect == 5.0
+    finally:
+        f2.client.close()
+
+
+def test_read_timeout_retried_then_succeeds():
+    calls = []
+
+    def h(req):
+        calls.append(req.url.path)
+        if len(calls) == 1:
+            raise httpx.ReadTimeout("slow biorxiv")
+        cursor = int(req.url.path.rsplit("/", 1)[1])
+        return httpx.Response(200, json=load("page1.json") if cursor == 0 else load("empty.json"))
+
+    f, sleeps = fetcher(h)
+    papers = f.fetch(date(2026, 11, 12), date(2026, 11, 13))
+    assert len(papers) == 3
+    assert len(calls) >= 2
+    assert 2.0 in sleeps

@@ -59,4 +59,14 @@ def test_build_client():
     from aivc.config import HttpConfig
 
     c = build_client(HttpConfig())
-    assert c.headers["user-agent"] == "virtual-cell-radar/0.1 (+https://github.com/mxqmxqmxq/virtual-cell-radar)" and c.follow_redirects
+    try:
+        assert c.headers["user-agent"] == "virtual-cell-radar/0.1 (+https://github.com/mxqmxqmxq/virtual-cell-radar)" and c.follow_redirects
+        assert c.timeout.read == 30.0
+    finally:
+        c.close()
+
+    c2 = build_client(HttpConfig(), timeout=httpx.Timeout(30.0, read=90.0))
+    try:
+        assert c2.timeout.connect == 30.0 and c2.timeout.read == 90.0
+    finally:
+        c2.close()

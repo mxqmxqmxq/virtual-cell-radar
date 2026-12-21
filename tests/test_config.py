@@ -8,7 +8,11 @@ from aivc.config import load_config
 def test_real_config_loads(config_dir):
     c = load_config(config_dir)
     assert c.llm.model == "claude-haiku-5-5"
+    assert c.llm.agy_command == "agy"
+    assert c.llm.agy_model == "gemini-helium-medium"
+    assert c.llm.agy_timeout == 180
     assert c.sources.arxiv.enabled and c.sources.arxiv.page_size == 100
+    assert c.sources.biorxiv.read_timeout == 90.0
     assert c.sources.medrxiv.enabled is False
     assert c.scope.circles["core"].weight == 1.0 and c.scope.circles["peripheral"].weight == 0.6
     assert any(g.circle == "core" for g in c.keywords.groups)

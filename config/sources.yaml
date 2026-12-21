@@ -35,6 +35,7 @@ biorxiv:
   delay_seconds: 1.0
   max_pages_per_category: 400
   fetch_published_links: true   # 用 /pubs 端点回填已发表的 DOI 与期刊
+  read_timeout: 90              # bioRxiv API 响应较慢，避免 30s ReadTimeout
 
 medrxiv:
   enabled: false
@@ -44,6 +45,7 @@ medrxiv:
   delay_seconds: 1.0
   max_pages_per_category: 400
   fetch_published_links: false
+  read_timeout: 90
 
 # OpenAlex（CC0 1.0；以下 27 本期刊 ISSN 均于 2026-11-28 核对自 OpenAlex Sources API）
 openalex:

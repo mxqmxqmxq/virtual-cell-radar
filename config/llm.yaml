@@ -8,12 +8,15 @@ abstract_max_chars: 6000
 cache_file: "cache/llm.jsonl"   # 相对 data_dir
 
 # 打分后端
-#   auto       有 ANTHROPIC_API_KEY 就走 API；没有 key 但本机装了并登录了 Claude Code，就用 `claude -p`（订阅额度）
-#   api        只用 Anthropic API（GitHub Actions 用这个）
-#   claude_cli 只用本机 Claude Code，不需要 key；只能在你自己电脑上跑，单篇约 10 秒
+#   auto          自动探测：ANTHROPIC_API_KEY -> OPENAI_API_KEY -> agy_cli -> claude_cli
+#   api           只用 Anthropic API（GitHub Actions 用这个）
+#   agy_cli       只用本机 Antigravity CLI（agy，默认模型 gemini-helium-medium），不需要 API key
+#   claude_cli    只用本机 Claude Code（claude -p），不需要 key；保留向后兼容
 #   openai_compat OpenAI 兼容接口（OpenAI/DeepSeek/OpenRouter/Ollama/vLLM），见下方 openai_*
-#   auto 探测顺序：ANTHROPIC_API_KEY -> OPENAI_API_KEY -> claude_cli
 backend: "auto"
+agy_command: "agy"
+agy_model: "gemini-helium-medium"
+agy_timeout: 180
 cli_command: "claude"
 cli_timeout: 180
 
