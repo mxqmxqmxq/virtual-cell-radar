@@ -6,6 +6,28 @@
       },
       "fetched": {
         "arxiv": 0,
+        "biorxiv": 45,
+        "europepmc": 0,
+        "hf_papers": 0,
+        "openalex": 21
+      },
+      "incomplete": {},
+      "kept_after_filter": 14,
+      "llm_api_calls": 24,
+      "llm_errors": 8,
+      "n_duplicates": 14,
+      "n_new": 0,
+      "n_updated": 0,
+      "run_at": "2026-12-22T01:34:21.738466+00:00",
+      "since": "2026-12-19",
+      "until": "2026-12-22"
+    },
+    {
+      "fetch_errors": {
+        "hf_papers": "FetchError: hf_papers 2026-12-22: GET https://huggingface.co/api/daily_papers failed: HTTP 400"
+      },
+      "fetched": {
+        "arxiv": 0,
         "biorxiv": 61,
         "europepmc": 0,
         "hf_papers": 0,
@@ -537,35 +559,35 @@
       "consecutive_failures": 0,
       "last_error": null,
       "last_fetched": 0,
-      "last_run_at": "2026-12-22T01:03:29.730349+00:00",
+      "last_run_at": "2026-12-22T01:34:21.738466+00:00",
       "last_success_date": "2026-12-22"
     },
     "biorxiv": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 61,
-      "last_run_at": "2026-12-22T01:03:29.730349+00:00",
+      "last_fetched": 45,
+      "last_run_at": "2026-12-22T01:34:21.738466+00:00",
       "last_success_date": "2026-12-22"
     },
     "europepmc": {
       "consecutive_failures": 0,
       "last_error": null,
       "last_fetched": 0,
-      "last_run_at": "2026-12-22T01:03:29.730349+00:00",
+      "last_run_at": "2026-12-22T01:34:21.738466+00:00",
       "last_success_date": "2026-12-22"
     },
     "hf_papers": {
-      "consecutive_failures": 2,
+      "consecutive_failures": 3,
       "last_error": "FetchError: hf_papers 2026-12-22: GET https://huggingface.co/api/daily_papers failed: HTTP 400",
       "last_fetched": 50,
-      "last_run_at": "2026-12-22T01:03:29.730349+00:00",
+      "last_run_at": "2026-12-22T01:34:21.738466+00:00",
       "last_success_date": "2026-12-20"
     },
     "openalex": {
       "consecutive_failures": 0,
       "last_error": null,
       "last_fetched": 21,
-      "last_run_at": "2026-12-22T01:03:29.730349+00:00",
+      "last_run_at": "2026-12-22T01:34:21.738466+00:00",
       "last_success_date": "2026-12-22"
     }
   },
