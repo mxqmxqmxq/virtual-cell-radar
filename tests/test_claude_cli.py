@@ -87,7 +87,8 @@ def test_timeout_is_not_fatal():
 
 
 def test_auto_backend_uses_cli_without_key(cfg, tmp_path, monkeypatch):
-    monkeypatch.setattr(llm_mod, "cli_available", lambda command: True)
+    cfg.llm.backend = "auto"
+    monkeypatch.setattr(llm_mod, "cli_available", lambda command: command == cfg.llm.cli_command)
     s = LLMScorer(cfg, LLMCache(tmp_path / "c.jsonl"))
     assert s.backend == "claude_cli" and s.available
     s._client.runner = runner_returning({"is_error": False, "structured_output": ANN})
@@ -96,6 +97,7 @@ def test_auto_backend_uses_cli_without_key(cfg, tmp_path, monkeypatch):
 
 
 def test_auto_backend_prefers_api_key(cfg, tmp_path, monkeypatch):
+    cfg.llm.backend = "auto"
     monkeypatch.setattr(llm_mod, "cli_available", lambda command: True)
     s = LLMScorer(cfg, LLMCache(tmp_path / "c.jsonl"), api_key="sk-test")
     assert s.backend == "api"

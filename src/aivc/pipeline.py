@@ -26,7 +26,7 @@ from .topics import Topic, report_topics
 
 log = logging.getLogger("aivc.pipeline")
 
-NO_KEY_NOTE = "没有可用的打分后端（未配置 ANTHROPIC_API_KEY，也找不到 claude 命令），本次新增论文未打分"
+NO_KEY_NOTE = "没有可用的打分后端（未配置 ANTHROPIC_API_KEY，也找不到 agy 或 claude 命令），本次新增论文未打分"
 NO_LLM_NOTE = "使用了 --no-llm，本次新增论文未打分"
 
 
@@ -498,7 +498,7 @@ def run_score(
     s = RunSummary()
     sc = scorer or _make_scorer(cfg, data_dir)
     if not sc.available:
-        s.notes.append("没有可用的打分后端：配置 ANTHROPIC_API_KEY，或安装并登录 Claude Code 后重跑 `python -m aivc score`")
+        s.notes.append("没有可用的打分后端：配置 ANTHROPIC_API_KEY，或安装并登录 Antigravity CLI（agy）/ Claude Code 后重跑 `python -m aivc score`")
         return s
     store = PaperStore(data_dir)
     pv = cfg.llm.prompt_version

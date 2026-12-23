@@ -52,6 +52,8 @@ class RxivConfig(BaseModel):
     max_pages_per_category: int = 400
     # 抓取后用 /pubs 端点回填「预印本 -> 已发表」的 DOI 与期刊
     fetch_published_links: bool = False
+    # bioRxiv/medRxiv API 读响应较慢，单独提高读超时（秒）；null 则回退到默认 90s
+    read_timeout: float | None = 90.0
 
 
 class FeedItem(BaseModel):
@@ -279,11 +281,15 @@ class LLMConfig(BaseModel):
     must_read_threshold: float = 8
     abstract_max_chars: int = 6000
     cache_file: str = "cache/llm.jsonl"
-    # 打分后端：auto = 有 ANTHROPIC_API_KEY 用 API，否则有 claude 命令就用本机 Claude Code；
-    # api = 只用 API；claude_cli = 只用本机 Claude Code（订阅额度，不需要 key）；
+    # 打分后端：auto = 自动探测；api = 只用 Anthropic API；
+    # agy_cli = 只用本机 Antigravity CLI（agy，默认 Gemini Helium Medium）；
+    # claude_cli = 只用本机 Claude Code（订阅额度，不需要 key）；
     # openai_compat = OpenAI 兼容接口（OpenAI/DeepSeek/OpenRouter/Ollama/vLLM）。
-    # auto 探测顺序：ANTHROPIC_API_KEY -> OPENAI_API_KEY -> claude_cli
+    # auto 探测顺序：ANTHROPIC_API_KEY -> OPENAI_API_KEY -> agy_cli -> claude_cli
     backend: str = "auto"
+    agy_command: str = "agy"
+    agy_model: str = "gemini-helium-medium"
+    agy_timeout: int = 180
     cli_command: str = "claude"
     cli_timeout: int = 180
     # 复合排序：有四维分时 base = 加权和，否则 base = relevance

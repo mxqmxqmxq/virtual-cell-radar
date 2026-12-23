@@ -26,7 +26,16 @@ SIGNIFICANCE_MAX = 120
 
 
 # ---------------------------------------------------------------- cache key
-def news_cache_key(item: NewsItem, snippet: str, model: str, prompt_version: str) -> str:
+def news_cache_key(item: NewsItem, snippet: str, model: str, prompt_version: str,
+                   backend: str = "api") -> str:
+    """新闻缓存键：(backend, 有效模型, prompt_version, 规范化标题, 片段哈希)。"""
+    snip_hash = hashlib.sha256((snippet or "").encode("utf-8")).hexdigest()
+    raw = f"{backend}|{model}|{prompt_version}|{normalize_title(item.title)}|{snip_hash}"
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def legacy_news_cache_key(item: NewsItem, snippet: str, model: str, prompt_version: str) -> str:
+    """旧新闻缓存键（不含 backend），仅用于兼容读取已有缓存。"""
     snip_hash = hashlib.sha256((snippet or "").encode("utf-8")).hexdigest()
     raw = f"{model}|{prompt_version}|{normalize_title(item.title)}|{snip_hash}"
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
@@ -207,11 +216,21 @@ class NewsExtractor:
         self.cache = cache
         self.scorer = scorer if scorer is not None else LLMScorer(cfg, cache, client=client)
         ncfg = cfg.pipeline.news
-        self.model = ncfg.model or cfg.llm.model
+        self.model = ncfg.model or self.scorer.effective_model
         self.prompt_version = ncfg.prompt_version
         self._lock = threading.Lock()
         self._disabled: str | None = None
         self._consec_errors = 0
+
+    @property
+    def _key_backend(self) -> str:
+        return self.scorer._key_backend
+
+    def _cache_get(self, item: NewsItem, snippet: str) -> dict | None:
+        v = self.cache.get(news_cache_key(item, snippet, self.model, self.prompt_version, self._key_backend))
+        if v is None:
+            v = self.cache.get(legacy_news_cache_key(item, snippet, self.model, self.prompt_version))
+        return v
 
     @property
     def available(self) -> bool:
@@ -230,7 +249,7 @@ class NewsExtractor:
                         and item.llm.prompt_version == self.prompt_version):
                     results[i] = item
                     continue
-                cached = self.cache.get(news_cache_key(item, snippet, self.model, self.prompt_version))
+                cached = self._cache_get(item, snippet)
                 if cached is not None:
                     try:
                         results[i] = self._apply(item, _validate(cached))
@@ -309,6 +328,13 @@ class NewsExtractor:
             raw = self.scorer.complete_structured(system=system, user=user, tool=tool,
                                                   model=self.model, max_tokens=self.cfg.llm.max_tokens)
             if raw is None:
+                if self.scorer._disabled:
+                    with self._lock:
+                        if not self._disabled:
+                            self._disabled = self.scorer._disabled
+                        stats.errors += 1
+                    return item.model_copy(update={"llm_status": "unscored",
+                                                   "llm_skip_reason": "llm_disabled"})
                 last_err = "no_output"
                 continue
             try:
@@ -319,8 +345,8 @@ class NewsExtractor:
             with self._lock:
                 self._consec_errors = 0
                 stats.scored += 1
-            self.cache.put(news_cache_key(item, snippet, self.model, self.prompt_version), ann,
-                           model=self.model, prompt_version=self.prompt_version)
+            self.cache.put(news_cache_key(item, snippet, self.model, self.prompt_version, self._key_backend), ann,
+                           model=self.model, backend=self._key_backend, prompt_version=self.prompt_version)
             return self._apply(item, ann)
 
         with self._lock:

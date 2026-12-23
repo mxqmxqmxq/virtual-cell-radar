@@ -14,7 +14,7 @@ def _no_network(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _no_claude_cli(monkeypatch):
-    """测试里不许真的调用本机 claude 命令；需要 CLI 后端的测试自己注入假的 runner。"""
+    """测试里不许真的调用本机 agy/claude 命令；需要 CLI 后端的测试自己注入假的 runner。"""
     monkeypatch.setattr("aivc.llm.cli_available", lambda command: False)
 
 

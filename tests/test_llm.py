@@ -296,6 +296,7 @@ def test_build_tool_and_prompt_v4(cfg):
 
 
 def test_backend_auto_openai(cfg, tmp_path, monkeypatch):
+    cfg.llm.backend = "auto"
     import json
     import httpx
     from aivc.openai_compat import OpenAICompatClient
@@ -353,6 +354,7 @@ def test_v4_strict_scores(cfg, tmp_path, bad):
 
 
 def test_openai_effective_model_consistent(cfg, tmp_path, monkeypatch):
+    cfg.llm.backend = "auto"
     import json
     import httpx
     from aivc.openai_compat import OpenAICompatClient
@@ -381,6 +383,7 @@ def test_openai_effective_model_consistent(cfg, tmp_path, monkeypatch):
 
 
 def test_openai_without_model_and_claude_name_disabled(cfg, tmp_path, monkeypatch):
+    cfg.llm.backend = "auto"
     monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
     cfg.llm.openai_model = None
     s = scorer(cfg, tmp_path, None)
@@ -491,6 +494,7 @@ def test_429_and_5xx_retried(cfg, tmp_path, monkeypatch):
 
 
 def test_openai_400_downgrade_end_to_end(cfg, tmp_path, monkeypatch):
+    cfg.llm.backend = "auto"
     import json
     import httpx
     from aivc.openai_compat import OpenAICompatClient
@@ -515,6 +519,7 @@ def test_openai_400_downgrade_end_to_end(cfg, tmp_path, monkeypatch):
 
 def test_anthropic_sdk_internal_retries_disabled(cfg, tmp_path, monkeypatch):
     """SDK 自带重试会绕过 max_calls 预算：必须 max_retries=0，且 429 连续失败时 api_calls==真实请求数并在上限停止。"""
+    cfg.llm.backend = "auto"
     import sys
 
     seen = {}

@@ -181,24 +181,47 @@ def test_dedup_across_days():
 
 
 def test_400_utc_not_local_today_skipped():
-    """本机「今天」在 UTC 下仍是未来（如 UTC+8 早晨）：400 应跳过而非抛错；比较基准为 UTC。"""
+    """本机「今天」在 UTC 下是未来或当日（如 UTC+8 早晨 09:00 = UTC 01:00）：400 应跳过；历史工作日 400 仍抛错。"""
     from datetime import datetime, timezone
 
-    local_today = date(2026, 11, 13)  # 周五；UTC 此刻仍为周四 11-12
+    local_today = date(2026, 11, 13)  # 周五
 
     def h(req):
         if req.url.params["date"] == "2026-11-13":
-            return httpx.Response(400, json={"error": "date must be <= today UTC"})
+            return httpx.Response(400, json={"error": "date must be <= previous_day"})
         return httpx.Response(200, json=DAILY)
 
     cfg = SimpleNamespace(base_url="https://huggingface.co/api/daily_papers", delay_seconds=0, max_days=31)
     client = httpx.Client(transport=httpx.MockTransport(h))
+    # 未来 UTC 日期（UTC 仍为 11-12）：跳过
     f = HFPapersFetcher(cfg, HTTP, client=client, sleep=lambda s: None,
                         now=lambda: datetime(2026, 11, 12, 23, 0, tzinfo=timezone.utc))
     papers = f.fetch(date(2026, 11, 12), local_today)
     assert len(papers) == 3 and f.last_incomplete is False
-    # 反例：UTC 已到工作日 11-13 时，同一 400 不应跳过 -> 抛错
+    # 工作日 UTC 当天早间（UTC 11-13 01:00 = 北京时间 09:00，尚未发布）：同样优雅跳过
     f2 = HFPapersFetcher(cfg, HTTP, client=client, sleep=lambda s: None,
                          now=lambda: datetime(2026, 11, 13, 1, 0, tzinfo=timezone.utc))
+    papers2 = f2.fetch(date(2026, 11, 12), local_today)
+    assert len(papers2) == 3 and f2.last_incomplete is False
+    # 反例：历史工作日（UTC 已到 11-14，11-13 已成历史工作日）的 400 仍应抛错
+    f3 = HFPapersFetcher(cfg, HTTP, client=client, sleep=lambda s: None,
+                         now=lambda: datetime(2026, 11, 14, 1, 0, tzinfo=timezone.utc))
     with pytest.raises(FetchError, match="2026-11-13"):
-        f2.fetch(date(2026, 11, 12), local_today)
+        f3.fetch(date(2026, 11, 12), local_today)
+
+
+def test_400_weekday_utc_today_returns_empty_list():
+    """仅查工作日 UTC 当天且接口返回 400（尚未发布）时，返回空列表而非报错。"""
+    from datetime import datetime, timezone
+
+    mon = date(2026, 12, 21)  # 周一
+
+    def h(req):
+        return httpx.Response(400, json={"error": '"date" must be <= previous_day'})
+
+    cfg = SimpleNamespace(base_url="https://huggingface.co/api/daily_papers", delay_seconds=0, max_days=31)
+    client = httpx.Client(transport=httpx.MockTransport(h))
+    f = HFPapersFetcher(cfg, HTTP, client=client, sleep=lambda s: None,
+                        now=lambda: datetime(2026, 12, 21, 1, 0, tzinfo=timezone.utc))
+    assert f.fetch(mon, mon) == []
+    assert f.last_incomplete is False
