@@ -1,6 +1,26 @@
 {
   "runs": [
     {
+      "fetch_errors": {},
+      "fetched": {
+        "arxiv": 18,
+        "biorxiv": 83,
+        "europepmc": 9,
+        "hf_papers": 100,
+        "openalex": 41
+      },
+      "incomplete": {},
+      "kept_after_filter": 26,
+      "llm_api_calls": 8,
+      "llm_errors": 0,
+      "n_duplicates": 18,
+      "n_new": 8,
+      "n_updated": 10,
+      "run_at": "2026-12-24T01:34:59.479479+00:00",
+      "since": "2026-12-22",
+      "until": "2026-12-24"
+    },
+    {
       "fetch_errors": {
         "biorxiv": "FetchError: GET https://api.biorxiv.org/details/biorxiv/2026-12-22/2026-12-24/30 failed after 4 attempts: HTTP 500"
       },
@@ -625,35 +645,35 @@
       "consecutive_failures": 0,
       "last_error": null,
       "last_fetched": 18,
-      "last_run_at": "2026-12-24T01:06:10.817990+00:00",
+      "last_run_at": "2026-12-24T01:34:59.479479+00:00",
       "last_success_date": "2026-12-24"
     },
     "biorxiv": {
-      "consecutive_failures": 1,
-      "last_error": "FetchError: GET https://api.biorxiv.org/details/biorxiv/2026-12-22/2026-12-24/30 failed after 4 attempts: HTTP 500",
-      "last_fetched": 93,
-      "last_run_at": "2026-12-24T01:06:10.817990+00:00",
-      "last_success_date": "2026-12-23"
+      "consecutive_failures": 0,
+      "last_error": null,
+      "last_fetched": 83,
+      "last_run_at": "2026-12-24T01:34:59.479479+00:00",
+      "last_success_date": "2026-12-24"
     },
     "europepmc": {
       "consecutive_failures": 0,
       "last_error": null,
       "last_fetched": 9,
-      "last_run_at": "2026-12-24T01:06:10.817990+00:00",
+      "last_run_at": "2026-12-24T01:34:59.479479+00:00",
       "last_success_date": "2026-12-24"
     },
     "hf_papers": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 136,
-      "last_run_at": "2026-12-24T01:06:10.817990+00:00",
+      "last_fetched": 100,
+      "last_run_at": "2026-12-24T01:34:59.479479+00:00",
       "last_success_date": "2026-12-24"
     },
     "openalex": {
       "consecutive_failures": 0,
       "last_error": null,
       "last_fetched": 41,
-      "last_run_at": "2026-12-24T01:06:10.817990+00:00",
+      "last_run_at": "2026-12-24T01:34:59.479479+00:00",
       "last_success_date": "2026-12-24"
     }
   },
