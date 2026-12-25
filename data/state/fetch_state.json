@@ -3,6 +3,26 @@
     {
       "fetch_errors": {},
       "fetched": {
+        "arxiv": 23,
+        "biorxiv": 43,
+        "europepmc": 7,
+        "hf_papers": 92,
+        "openalex": 21
+      },
+      "incomplete": {},
+      "kept_after_filter": 29,
+      "llm_api_calls": 20,
+      "llm_errors": 0,
+      "n_duplicates": 10,
+      "n_new": 19,
+      "n_updated": 7,
+      "run_at": "2026-12-25T01:04:59.861096+00:00",
+      "since": "2026-12-23",
+      "until": "2026-12-25"
+    },
+    {
+      "fetch_errors": {},
+      "fetched": {
         "arxiv": 18,
         "biorxiv": 83,
         "europepmc": 9,
@@ -644,37 +664,37 @@
     "arxiv": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 18,
-      "last_run_at": "2026-12-24T01:34:59.479479+00:00",
-      "last_success_date": "2026-12-24"
+      "last_fetched": 23,
+      "last_run_at": "2026-12-25T01:04:59.861096+00:00",
+      "last_success_date": "2026-12-25"
     },
     "biorxiv": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 83,
-      "last_run_at": "2026-12-24T01:34:59.479479+00:00",
-      "last_success_date": "2026-12-24"
+      "last_fetched": 43,
+      "last_run_at": "2026-12-25T01:04:59.861096+00:00",
+      "last_success_date": "2026-12-25"
     },
     "europepmc": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 9,
-      "last_run_at": "2026-12-24T01:34:59.479479+00:00",
-      "last_success_date": "2026-12-24"
+      "last_fetched": 7,
+      "last_run_at": "2026-12-25T01:04:59.861096+00:00",
+      "last_success_date": "2026-12-25"
     },
     "hf_papers": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 100,
-      "last_run_at": "2026-12-24T01:34:59.479479+00:00",
-      "last_success_date": "2026-12-24"
+      "last_fetched": 92,
+      "last_run_at": "2026-12-25T01:04:59.861096+00:00",
+      "last_success_date": "2026-12-25"
     },
     "openalex": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 41,
-      "last_run_at": "2026-12-24T01:34:59.479479+00:00",
-      "last_success_date": "2026-12-24"
+      "last_fetched": 21,
+      "last_run_at": "2026-12-25T01:04:59.861096+00:00",
+      "last_success_date": "2026-12-25"
     }
   },
   "version": 1
