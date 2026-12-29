@@ -20,15 +20,6 @@
 .dg-empty { padding: 14px 0; font-size: 14px; line-height: 1.6; color: var(--text-2, #55585f); }
 .dg-empty a { margin-left: 6px; }
 .dg-empty code { font-family: var(--mono, ui-monospace, monospace); font-size: 12.5px; background: var(--surface-2, rgba(127, 127, 127, .1)); padding: 1px 6px; }
-.dg-hint { margin: 6px 0; }
-
-/* 分段控件 */
-.dg-seg { display: inline-flex; border: 1px solid var(--border, #e3e3e6); background: var(--surface, #fff); }
-.dg-seg-b { appearance: none; border: 0; background: transparent; color: var(--text-2, #55585f); font: inherit; font-size: 12.5px; padding: 6px 14px; cursor: pointer; transition: background-color 150ms var(--mo-ease-std, cubic-bezier(.4, 0, .2, 1)), color 150ms var(--mo-ease-std, cubic-bezier(.4, 0, .2, 1)); }
-.dg-seg-b + .dg-seg-b { border-left: 1px solid var(--border, #e3e3e6); }
-.dg-seg-b[aria-pressed="true"] { background: var(--accent-soft, rgba(31, 79, 255, .1)); color: var(--accent, #1f4fff); font-weight: 500; }
-.dg-seg-b:focus-visible, .dg-guide:focus-visible { outline: 2px solid var(--accent, #1f4fff); outline-offset: 2px; }
-.dg-guide { appearance: none; border: 0; background: none; padding: 0; font: inherit; font-size: 13px; color: var(--accent, #1f4fff); cursor: pointer; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
 
 /* 论文排行行 */
 .dg-rows { list-style: none; margin: 0; padding: 0; }

@@ -10,9 +10,8 @@
  *   collectSources(papers, meta)-> [[id,label],...] 按 id 升序
  *   collectOrgs(papers)         -> [{name,count}] 频次降序、同频名称升序
  *   paperHaystack(p)            -> 全文检索用小写串（按论文对象缓存）
- *   filterAndSortPapers(papers, f, opts)
- *        f: {q,circle,source,org,scored,must,newds,pub,code,weights,task,paradigm,topic,from,to,sort}
- *        opts.topicsOf(p) -> [{id,...}]
+ *   filterAndSortPapers(papers, f)
+ *        f: {q,circle,source,org,scored,must,newds,pub,code,weights,task,paradigm,from,to,sort}
  *        sort: date(默认) | final | novelty | citations | hf | keyword
  */
 (function (root) {
@@ -173,11 +172,9 @@
     return cmpDate;
   }
 
-  function filterAndSortPapers(papers, f, opts) {
+  function filterAndSortPapers(papers, f) {
     if (!Array.isArray(papers)) return [];
     f = isObj(f) ? f : {};
-    opts = isObj(opts) ? opts : {};
-    var topicsOf = typeof opts.topicsOf === "function" ? opts.topicsOf : function () { return []; };
     var q = str(f.q).trim().toLowerCase();
     var terms = q ? q.split(/\s+/) : [];
     var out = papers.filter(function (p) {
@@ -194,11 +191,6 @@
       if (f.weights === "1" && !httpUrl(p.weights_url)) return false;
       if (f.task && arr(p.tasks).indexOf(f.task) < 0) return false;
       if (f.paradigm && arr(p.paradigms).indexOf(f.paradigm) < 0) return false;
-      if (f.topic) {
-        var tm = arr(topicsOf(p));
-        if (f.topic === "any") { if (!tm.length) return false; }
-        else if (!tm.some(function (t) { return t && t.id === f.topic; })) return false;
-      }
       if (f.from && str(p.date) < f.from) return false;
       if (f.to && str(p.date) > f.to) return false;
       if (terms.length) {

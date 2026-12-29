@@ -101,27 +101,14 @@
 
     // ---------- 左栏：论文 ----------
     var papersBox = el("div", { class: "dg-papers" });
-    var segBox = el("div", { class: "dg-segwrap" });
-    var listHost = el("div", { class: "dg-listhost" });
-    var choice = null; // 访客手动选择的视图；null 表示跟随默认
-    var animateRows = true;
-
-    function actTopics() { try { return api.activeTopics ? arr(api.activeTopics()) : []; } catch (e) { return []; } }
-    function hitsOf(p) { try { return api.topicsOf ? arr(api.topicsOf(p)) : []; } catch (e) { return []; } }
-    function hasHits(act) {
-      if (!act.length) return false;
-      for (var i = 0; i < papers.length; i++) if (hitsOf(papers[i]).length) return true;
-      return false;
-    }
     function drawer(p, btn) { if (api.openDrawer) api.openDrawer(p, btn); }
 
     function paperRow(p, i) {
-      var hits = hitsOf(p);
       var sc = p.scored && Number.isFinite(p.final_score) ? api.fmtScore(p.final_score) : "—";
       var title = el("button", { class: "dg-title", type: "button", text: str(p.title) });
       title.addEventListener("click", function () { drawer(p, title); });
       var sub = str(p.novelty_zh) || str(p.why_it_matters_zh) || [srcLabel(p.source), str(p.date || p.published)].filter(Boolean).join(" · ");
-      var tags = hits.slice(0, 2).map(function (h) { return el("span", { class: "tag tag-hl", text: "课题 · " + str(h.name) }); });
+      var tags = [];
       var pv = str(p.published_venue).trim();
       if (pv) tags.push(el("span", { class: "tag tag-good", text: "已发表 · " + pv }));
       var row = el("li", { class: "dg-row mo-reveal" }, [
@@ -135,68 +122,25 @@
           tags.length ? el("div", { class: "tags dg-tags" }, tags) : null
         ])
       ]);
-      if (animateRows) sv(row, "--mo-delay", (i * 50) + "ms");
+      sv(row, "--mo-delay", (i * 50) + "ms");
       return row;
     }
 
-    function drawPapers() {
-      var act = actTopics();
-      var hit = hasHits(act);
-      var mode = choice || (hit ? "mine" : "all");
-      if (!act.length) mode = "all";
-      // 分段控件 / 引导
-      api.clear(segBox);
-      if (act.length) {
-        var bAll = el("button", { class: "dg-seg-b", type: "button", "aria-pressed": String(mode === "all"), text: "全部" });
-        var bMine = el("button", { class: "dg-seg-b", type: "button", "aria-pressed": String(mode === "mine"), text: "我的课题" });
-        bAll.addEventListener("click", function () { choice = "all"; drawPapers(); });
-        bMine.addEventListener("click", function () { choice = "mine"; drawPapers(); });
-        segBox.appendChild(el("div", { class: "dg-seg", role: "group", "aria-label": "论文排序" }, [bAll, bMine]));
-      } else if (api.openTopicsPanel) {
-        var g = el("button", { class: "dg-guide", type: "button", text: "设置我的课题，速览按你的课题排序" });
-        g.addEventListener("click", function () { api.openTopicsPanel(g); });
-        segBox.appendChild(g);
-      }
-      // 列表
-      var list = papers.slice();
-      if (mode === "mine" && act.length) {
-        var hitList = [], rest = [];
-        list.forEach(function (p) { (hitsOf(p).length ? hitList : rest).push(p); });
-        list = hitList.concat(rest);
-      }
-      list = list.slice(0, ROWS_PAPERS);
-      api.clear(listHost);
-      if (!list.length) {
-        listHost.appendChild(el("div", { class: "dg-empty", text: "近期还没有入库论文。运行抓取与打分后这里会出现排行。" }));
-      } else {
-        var ol = el("ol", { class: "dg-rows" }, list.map(paperRow));
-        listHost.appendChild(ol);
-        if (mode === "mine" && act.length && !hit) listHost.insertBefore(el("div", { class: "hint dg-hint", text: "速览里暂时没有命中你课题的论文，已按默认排序显示。" }), ol);
-      }
-      animateRows = false;
+    var paperList = papers.slice(0, ROWS_PAPERS);
+    papersBox.appendChild(el("div", { class: "dg-colhead" }, [el("h3", { class: "dg-h3", text: "论文" })]));
+    if (!paperList.length) {
+      papersBox.appendChild(el("div", { class: "dg-empty", text: "近期还没有入库论文。运行抓取与打分后这里会出现排行。" }));
+    } else {
+      papersBox.appendChild(el("ol", { class: "dg-rows" }, paperList.map(paperRow)));
     }
-    drawPapers();
-    papersBox.appendChild(el("div", { class: "dg-colhead" }, [el("h3", { class: "dg-h3", text: "论文" }), segBox]));
-    papersBox.appendChild(listHost);
     papersBox.appendChild(more(c, "#/papers", "查看全部 →"));
-    try { if (api.onTopicsChange) api.onTopicsChange(drawPapers); } catch (e) { /* ignore */ }
 
     // ---------- 右栏：行业动态 / 新数据集 / 趋势变化 ----------
     function blockHead(title, href, linkText) {
       return el("div", { class: "dg-colhead" }, [el("h3", { class: "dg-h3", text: title }), linkText ? el("a", { class: "dg-more dg-more-top", href: href, text: linkText }) : null]);
     }
 
-    // 课题词命中新闻：只调用 matchTerms（不碰论文缓存）
-    function newsHitsTopic(n, act) {
-      var T = window.AIVCTopics;
-      if (!T || typeof T.matchTerms !== "function") return false;
-      var hay = [str(n.title), str(n.summary_zh), arr(n.companies).join(" ")].join(" ");
-      for (var i = 0; i < act.length; i++) {
-        try { if (T.matchTerms(hay, arr(act[i].terms))) return true; } catch (e) { /* 匹配失败按原序 */ }
-      }
-      return false;
-    }
-    var newsBox = el("div", { class: "dg-blk dg-news" });
+    var newsBox = el("div", { class: "dg-blk dg-news" }, [blockHead("行业动态", "#/news", "全部行业动态 →")]);
     function newsRow(n) {
       var link = api.extLink ? api.extLink(n.url, str(n.title), "dg-ntitle") : null;
       if (!link) link = el("span", { class: "dg-ntitle", text: str(n.title) });
@@ -217,29 +161,18 @@
         ])
       ]);
     }
-    function drawNews() {
-      api.clear(newsBox);
-      newsBox.appendChild(blockHead("行业动态", "#/news", "全部行业动态 →"));
-      var list = newsItems.slice();
-      var act = actTopics();
-      var decorated = list.map(function (n, i) { return { n: n, i: i, hit: act.length ? newsHitsTopic(n, act) : false }; });
-      decorated.sort(function (a, b) {
-        var am = a.n.major ? 1 : 0, bm = b.n.major ? 1 : 0;
-        if (am !== bm) return bm - am;
-        if (a.hit !== b.hit) return a.hit ? -1 : 1;
-        return a.i - b.i;
-      });
-      list = decorated.map(function (d) { return d.n; }).slice(0, ROWS_NEWS);
-      if (!list.length) {
-        newsBox.appendChild(el("div", { class: "dg-empty" }, ["暂无行业动态。运行 ", el("code", { text: "uv run python -m aivc news" }), " 抓取。"]));
-      } else {
-        newsBox.appendChild(el("ul", { class: "dg-nrows" }, list.map(function (n, i) {
-          var r = newsRow(n); sv(r, "--mo-delay", (i * 50) + "ms"); return r;
-        })));
-      }
+    var nList = newsItems.map(function (n, i) { return { n: n, i: i }; }).sort(function (a, b) {
+      var am = a.n.major ? 1 : 0, bm = b.n.major ? 1 : 0;
+      if (am !== bm) return bm - am;
+      return a.i - b.i;
+    }).map(function (d) { return d.n; }).slice(0, ROWS_NEWS);
+    if (!nList.length) {
+      newsBox.appendChild(el("div", { class: "dg-empty" }, ["暂无行业动态。运行 ", el("code", { text: "uv run python -m aivc news" }), " 抓取。"]));
+    } else {
+      newsBox.appendChild(el("ul", { class: "dg-nrows" }, nList.map(function (n, i) {
+        var r = newsRow(n); sv(r, "--mo-delay", (i * 50) + "ms"); return r;
+      })));
     }
-    drawNews();
-    try { if (api.onTopicsChange) api.onTopicsChange(drawNews); } catch (e) { /* ignore */ }
 
     var dsBox = el("div", { class: "dg-blk" }, [blockHead("新数据集", "#/datasets", "全部数据集 →")]);
     var dsList = datasets.slice(0, ROWS_DS);

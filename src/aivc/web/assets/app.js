@@ -218,110 +218,10 @@
   function rubricOf(p) { var P = PD(); return P && P.rubricDims ? P.rubricDims(p) : null; }
   function posNum(x) { return typeof x === "number" && isFinite(x) && x > 0 ? x : 0; }
 
-  // ---------- 我的课题（可选模块：topics.js / topics-ui.js 缺失或出错时一律降级为“没有课题”） ----------
-  function TP() { try { return window.AIVCTopics || null; } catch (e) { return null; } }
-  function TUI() { try { return window.AIVCTopicsUI || null; } catch (e) { return null; } }
-  function topicsAvailable() { var t = TP(), u = TUI(); return !!(t && u && typeof t.matchPaper === "function" && typeof u.open === "function"); }
-  function topicsOf(p) {
-    try { var t = TP(); if (t) return arr(t.matchPaper(p)); } catch (e) { /* ignore */ }
-    return [];
-  }
-  function activeTopics() {
-    try { var t = TP(); if (t) return arr(t.activeTopics()); } catch (e) { /* ignore */ }
-    return [];
-  }
-  // 订阅课题变化；订阅随当前视图一起在下次路由渲染时取消
-  function onTopicsChange(fn) {
-    try {
-      var t = TP();
-      if (!t || typeof t.onChange !== "function") return;
-      var unsub = t.onChange(function () { try { fn(); } catch (e) { /* ignore */ } });
-      onCleanup(unsub);
-    } catch (e) { /* ignore */ }
-  }
   function setNavCurrent(name) {
     document.querySelectorAll("#nav a").forEach(function (a) {
       if (a.dataset.route === name) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
-  }
-  // 面板关闭：路由还停在 #/topics 时把地址改回 #/papers（replaceState 不触发 hashchange，也就不会重建论文流）
-  function onPanelClosed() {
-    try {
-      var r = parseHash();
-      if (r.name !== "topics") return;
-      r.params.delete("import");
-      var qs = r.params.toString();
-      history.replaceState(null, "", "#/papers" + (qs ? "?" + qs : ""));
-      setNavCurrent("papers");
-      root.dataset.route = "papers";
-      document.title = "论文流 · 虚拟细胞雷达";
-    } catch (e) { /* ignore */ }
-  }
-  function openTopicsPanel(opener) {
-    try {
-      var u = TUI();
-      if (!u || !TP()) return false;
-      u.open({ papers: D.papers, opener: opener || null, onClose: onPanelClosed });
-      return true;
-    } catch (e) { return false; }
-  }
-  function updateTopicsNav() {
-    var link = document.getElementById("nav-topics"), n = document.getElementById("nav-topics-n");
-    if (!link) return;
-    var ok = topicsAvailable();
-    link.hidden = !ok;
-    var c = ok ? activeTopics().length : 0;
-    if (n) { n.hidden = !c; n.textContent = c ? String(c) : ""; }
-    if (c) link.setAttribute("aria-label", "我的课题，已启用 " + c + " 个"); else link.removeAttribute("aria-label");
-  }
-  function initTopics(data) {
-    try {
-      var t = TP();
-      if (t && typeof t.init === "function") {
-        t.init({});
-        t.setPresets(data && typeof data === "object" && data.version === 1 && Array.isArray(data.presets) ? data.presets : []);
-        if (typeof t.onChange === "function") t.onChange(function () { try { updateTopicsNav(); } catch (e) { /* ignore */ } });
-      }
-    } catch (e) { /* 课题模块出错：视为没有课题功能 */ }
-    updateTopicsNav();
-    var link = document.getElementById("nav-topics");
-    if (link) link.addEventListener("click", function (ev) {
-      if (ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
-      var name = parseHash().name;
-      // 论文流 / 周报页就地打开面板，保留滚动位置与筛选；其他页面走 #/topics 路由
-      if (name === "papers" || name === "weekly") { if (openTopicsPanel(link)) ev.preventDefault(); }
-    });
-  }
-  // #/topics?import=<载荷>：解析后弹确认框；无论结果如何都立刻把载荷从地址里去掉，绝不自动生效
-  function handleImportHash() {
-    var m = /[?&]import=([^&]*)/.exec(location.hash || "");
-    if (!m) return false;
-    var raw = m[1];
-    try {
-      var r = parseHash();
-      r.params.delete("import");
-      var qs = r.params.toString();
-      history.replaceState(null, "", "#/papers" + (qs ? "?" + qs : ""));
-      setNavCurrent("papers");
-      root.dataset.route = "papers";
-      document.title = "论文流 · 虚拟细胞雷达";
-    } catch (e) { /* ignore */ }
-    var ok = false;
-    try {
-      var t = TP(), u = TUI();
-      if (t && u && typeof u.confirmImport === "function") {
-        var dec = t.decodeShare(raw);
-        if (dec && dec.ok && arr(dec.topics).length) { u.confirmImport(dec.topics, {}); ok = true; }
-      }
-    } catch (e) { ok = false; }
-    if (!ok) toast("导入链接无效");
-    return true;
-  }
-  function handleTopicsRoute() {
-    if (handleImportHash()) return;
-    if (!openTopicsPanel(document.getElementById("nav-topics"))) {
-      try { history.replaceState(null, "", "#/papers"); setNavCurrent("papers"); root.dataset.route = "papers"; } catch (e) { /* ignore */ }
-    }
   }
 
   function scoreBadge(p) {
@@ -336,7 +236,6 @@
     var tags = [];
     arr(p.tasks).slice(0, 3).forEach(function (t) { tags.push(tag(taskLabel(t), "tag-task")); });
     arr(p.paradigms).slice(0, 3).forEach(function (t) { tags.push(tag(parLabel(t), "tag-par")); });
-    topicsOf(p).slice(0, 2).forEach(function (h) { tags.push(tag("课题 · " + str(h.name), "tag-hl")); });
     if (p.releases_new_dataset) tags.push(tag("新数据集", "tag-good"));
     var nov = str(p.novelty_zh);
     var srcs = sourcesOf(p), pub = pubOf(p);
@@ -485,7 +384,6 @@
     var tags = [];
     arr(p.tasks).forEach(function (t) { tags.push(tag(taskLabel(t), "tag-task")); });
     arr(p.paradigms).forEach(function (t) { tags.push(tag(parLabel(t), "tag-par")); });
-    topicsOf(p).forEach(function (h) { tags.push(tag("课题 · " + str(h.name), "tag-hl")); });
     var inner = el("div", { class: "drawer-in" }, [
       el("button", { type: "button", class: "btn drawer-close", text: "关闭 Esc", onclick: closeDrawer }),
       el("div", { class: "pcard-meta" }, [
@@ -642,7 +540,7 @@
   }
 
   // ---------- 视图：论文流 ----------
-  var FKEYS = ["q", "circle", "source", "org", "scored", "must", "newds", "pub", "code", "weights", "task", "paradigm", "topic", "from", "to", "sort"];
+  var FKEYS = ["q", "circle", "source", "org", "scored", "must", "newds", "pub", "code", "weights", "task", "paradigm", "from", "to", "sort"];
   var BATCH = 30;
   function haystack(p) {
     return [p.title, p.abstract, arr(p.authors).join(" "), arr(p.keywords).join(" "), arr(p.matched_keywords).join(" "),
@@ -664,11 +562,6 @@
       if (f.newds === "1" && !p.releases_new_dataset) return false;
       if (f.task && arr(p.tasks).indexOf(f.task) < 0) return false;
       if (f.paradigm && arr(p.paradigms).indexOf(f.paradigm) < 0) return false;
-      if (f.topic) {
-        var tm = topicsOf(p);
-        if (f.topic === "any") { if (!tm.length) return false; }
-        else if (!tm.some(function (t) { return t.id === f.topic; })) return false;
-      }
       if (f.from && str(p.date) < f.from) return false;
       if (f.to && str(p.date) > f.to) return false;
       if (terms.length) {
@@ -693,7 +586,7 @@
   function queryPapers(f) {
     var P = PD();
     if (P && typeof P.filterAndSortPapers === "function") {
-      try { return P.filterAndSortPapers(D.papers, f, { topicsOf: topicsOf }); }
+      try { return P.filterAndSortPapers(D.papers, f); }
       catch (e) { recordError("papers-data: " + ((e && e.message) || e)); }
     }
     return filterPapers(f);
@@ -715,7 +608,6 @@
     FKEYS.forEach(function (k) { var v = params.get(k); if (v) state[k] = v; });
     var shown = BATCH;
     var inputs = {};
-    if (!topicsAvailable()) delete state.topic;
     if (!PD() && ["novelty", "citations", "hf"].indexOf(state.sort) >= 0) {
       delete state.sort;
       syncHash();
@@ -731,13 +623,6 @@
       var qs = sp.toString();
       try { history.replaceState(null, "", "#/papers" + (qs ? "?" + qs : "")); } catch (e) { /* ignore */ }
     }
-    function topicHint() {
-      if (!state.topic) return null;
-      var act = activeTopics();
-      if (state.topic === "any") return act.length ? null : "还没有启用的课题，「任一课题」没有可匹配的论文。";
-      var ok = act.some(function (t) { return t.id === state.topic; });
-      return ok ? null : "课题「" + state.topic + "」不存在或未启用，所以没有匹配的论文。可在「我的课题」里检查，或清除筛选。";
-    }
     function renderResults(prevShown) {
       var list = queryPapers(state);
       clear(results);
@@ -747,10 +632,8 @@
       var any = FKEYS.some(function (k) { return state[k] && k !== "sort"; });
       clearBtn.style.display = any ? "" : "none";
       if (!list.length) {
-        var th = topicHint();
         results.appendChild(el("div", { class: "empty" }, [
           "没有符合条件的论文。",
-          th ? el("p", { class: "hint", style: "margin-top:8px", text: th }) : null,
           (state.task || state.paradigm || state.scored === "1" || state.must === "1" || state.newds === "1") && m.stats.scored < m.stats.total ?
             el("p", { class: "hint", style: "margin-top:8px", text: "任务、范式、必读等条件只对已打分的论文生效（目前已打分 " + m.stats.scored + " / " + m.stats.total + " 篇）。" }) : null
         ]));
@@ -797,38 +680,6 @@
       var v = state[pair[0]];
       if (v && pair[1].input.value !== v) { pair[1].input.appendChild(el("option", { value: v, text: v })); pair[1].input.value = v; }
     });
-    // 课题筛选：有启用课题时是下拉，没有时换成「设置我的课题」按钮；课题变化时就地重建
-    var topicBox = el("div", { class: "field" });
-    function buildTopicField() {
-      clear(topicBox);
-      delete inputs.topic;
-      topicBox.hidden = !topicsAvailable();
-      if (topicBox.hidden) return;
-      var act = activeTopics();
-      topicBox.appendChild(el("label", { "for": "f-topic", text: "课题" }));
-      if (!act.length) {
-        var btn = el("button", { type: "button", class: "btn f-topic-btn", id: "f-topic", text: "设置我的课题" });
-        btn.addEventListener("click", function () { openTopicsPanel(btn); });
-        topicBox.appendChild(btn);
-        return;
-      }
-      var opts = [el("option", { value: "", text: "全部" }), el("option", { value: "any", text: "任一课题" })];
-      act.forEach(function (t) { opts.push(el("option", { value: str(t.id), text: str(t.name) })); });
-      var cur = state.topic || "";
-      if (cur && cur !== "any" && !act.some(function (t) { return t.id === cur; })) opts.push(el("option", { value: cur, text: cur + "（不存在或未启用）" }));
-      var sel = el("select", { id: "f-topic" }, opts);
-      sel.value = cur;
-      sel.addEventListener("change", function () { change("topic", sel.value); });
-      topicBox.appendChild(sel);
-      inputs.topic = sel;
-    }
-    buildTopicField();
-    onTopicsChange(function () {
-      var y = window.scrollY;
-      buildTopicField();
-      renderResults(shown); // 已显示的卡片就位，不重播入场动画
-      if (window.scrollY !== y) window.scrollTo(0, y);
-    });
     inputs.circle = fCircle.input; inputs.source = fSource.input; inputs.org = fOrg.input; inputs.task = fTask.input; inputs.paradigm = fPar.input; inputs.sort = fSort.input;
 
     function dateField(label, key) {
@@ -857,7 +708,7 @@
       Object.keys(inputs).forEach(function (k) {
         var i = inputs[k];
         if (k === "sort") return;
-        if (i.type === "checkbox") i.checked = false; else if (i !== search && i.tagName !== "BUTTON") i.value = "";
+        if (i.type === "checkbox") i.checked = false; else if (i !== search) i.value = "";
       });
       shown = BATCH; syncHash(); renderResults();
     });
@@ -870,7 +721,7 @@
       el("div", { class: "card filters" }, [
         search,
         el("div", { class: "fgrid" }, [
-          fCircle.node, fSource.node, fOrg.node, fTask.node, fPar.node, topicBox,
+          fCircle.node, fSource.node, fOrg.node, fTask.node, fPar.node,
           el("div", { class: "field" }, [el("label", { for: "f-scored", text: "打分状态" }), scoredSel]),
           dateField("起始日期", "from"), dateField("截止日期", "to"), fSort.node
         ]),
@@ -1017,47 +868,6 @@
   }
 
   // ---------- 视图：周报 ----------
-  function weeklyTopicsSection(cur) {
-    if (!topicsAvailable()) return null;
-    var box = el("section", { class: "card wk-topics", "aria-labelledby": "wk-topics-h" });
-    function fill() {
-      clear(box);
-      box.appendChild(el("h2", { class: "wk-topics-h", id: "wk-topics-h", text: "本周与我的课题相关" }));
-      var act = activeTopics();
-      if (!act.length) {
-        var btn = el("button", { type: "button", class: "btn", text: "设置我的课题" });
-        btn.addEventListener("click", function () { openTopicsPanel(btn); });
-        box.appendChild(el("p", { class: "hint", text: "还没有启用的课题。设置后，这里会列出本周入库且命中课题的论文。" }));
-        box.appendChild(btn);
-        return;
-      }
-      var weekPapers = D.papers.filter(function (p) { return p.week === cur.id; });
-      var any = false;
-      act.forEach(function (t) {
-        var hits = weekPapers.filter(function (p) { return topicsOf(p).some(function (x) { return x.id === t.id; }); });
-        if (!hits.length) return;
-        any = true;
-        hits.sort(function (a, b) {
-          var as = a.scored && Number.isFinite(a.final_score) ? a.final_score : -1, bs = b.scored && Number.isFinite(b.final_score) ? b.final_score : -1;
-          return bs - as || cmpDate(a, b);
-        });
-        box.appendChild(el("h3", { class: "wk-tg-h" }, [str(t.name), el("span", { class: "wk-tg-n", text: hits.length + " 篇" })]));
-        box.appendChild(el("ul", { class: "wk-tg" }, hits.map(function (p) {
-          var b = el("button", { type: "button", class: "wk-tp", "aria-haspopup": "dialog" }, [
-            el("span", { class: "wk-tp-title", text: str(p.title) || "(无标题)" }),
-            el("span", { class: "score" + (p.scored ? (p.must_read ? " must" : "") : " un"), text: p.scored && Number.isFinite(p.final_score) ? fmtScore(p.final_score) : "未打分" })
-          ]);
-          b.addEventListener("click", function () { openDrawer(p, b); });
-          return el("li", {}, b);
-        })));
-      });
-      if (!any) box.appendChild(el("p", { class: "hint", text: "本周没有命中。" }));
-    }
-    fill();
-    onTopicsChange(fill);
-    return box;
-  }
-
   function viewWeekly(id) {
     var reps = arr(D.weekly.reports);
     var page = el("div", { class: "wrap page" }, [
@@ -1083,8 +893,7 @@
     var body = el("article", { class: "card md reveal" });
     body.innerHTML = str(cur.html); // 唯一允许的 innerHTML：Python 侧 mdhtml 已转义并只放行 http(s) 链接
     page.appendChild(el("div", { class: "wk" }, [list, el("div", {}, [
-      notFound ? el("div", { class: "notice", text: "没有找到周报 " + id + "，已显示最新一期。" }) : null, body,
-      weeklyTopicsSection(cur)
+      notFound ? el("div", { class: "notice", text: "没有找到周报 " + id + "，已显示最新一期。" }) : null, body
     ])]));
     return page;
   }
@@ -1125,7 +934,7 @@
   }
 
   // ---------- 路由 ----------
-  var ROUTES = ["home", "papers", "topics", "map", "datasets", "weekly", "news", "resources", "about"];
+  var ROUTES = ["home", "papers", "map", "datasets", "weekly", "news", "resources", "about"];
   function parseHash() {
     var h = location.hash || "";
     if (h.charAt(0) === "#") h = h.slice(1);
@@ -1143,7 +952,7 @@
     var view;
     runCleanups();
     switch (r.name) {
-      case "papers": case "topics": view = viewPapers(r.params); break;
+      case "papers": view = viewPapers(r.params); break;
       case "map": view = viewMap(); break;
       case "datasets": view = viewDatasets(); break;
       case "weekly": view = viewWeekly(r.arg); break;
@@ -1156,13 +965,12 @@
     app.appendChild(view);
     setNavCurrent(r.name);
     var companyPage = r.name === "news" && r.parts[1] === "company" ? D.companyById[r.parts[2]] : null;
-    document.title = companyPage ? str(companyPage.name) + " · 商业新闻 · 虚拟细胞雷达" : (r.name === "home" ? "" : ((r.name === "topics" ? "我的课题" : r.name === "about" ? "关于与常见问题" : navLabel(r.name)) + " · ")) + "虚拟细胞雷达";
+    document.title = companyPage ? str(companyPage.name) + " · 商业新闻 · 虚拟细胞雷达" : (r.name === "home" ? "" : ((r.name === "about" ? "关于与常见问题" : navLabel(r.name)) + " · ")) + "虚拟细胞雷达";
     reveal(app);
     window.scrollTo(0, 0);
     updateNav();
     root.dataset.ready = "1";
     root.dataset.route = r.name;
-    if (r.name === "topics") handleTopicsRoute();
   }
   function navLabel(n) {
     var a = document.querySelector('#nav a[data-route="' + n + '"]');
@@ -1250,7 +1058,6 @@
     el: el, clear: clear, arr: arr, str: str, tag: tag, fmtScore: fmtScore, safeUrl: safeUrl, extLink: extLink,
     taskLabel: taskLabel, parLabel: parLabel, circleLabel: circleLabel,
     paperCard: paperCard, openDrawer: openDrawer, reveal: reveal, D: D, byId: byId,
-    openTopicsPanel: openTopicsPanel, activeTopics: activeTopics, topicsOf: topicsOf, onTopicsChange: onTopicsChange,
     motion: {
       reduced: reduced, onCleanup: onCleanup, watch: watch, countUp: countUp, sequence: sequence,
       ease: { out: "cubic-bezier(.22,1,.36,1)", std: "cubic-bezier(.4,0,.2,1)", wire: "cubic-bezier(.65,0,.35,1)", fade: "cubic-bezier(0,0,.2,1)" },
@@ -1283,7 +1090,7 @@
   }
 
   function init() {
-    Promise.all([getJSON("data/papers.json"), getJSON("data/meta.json"), getJSON("data/datasets.json"), getJSON("data/weekly.json"), getJSONSoft("data/home.json"), getJSONSoft("data/topics.json"), getJSONSoft("data/news.json"), getJSONSoft("data/companies.json"), getJSONSoft("data/resources.json")]).then(function (res) {
+    Promise.all([getJSON("data/papers.json"), getJSON("data/meta.json"), getJSON("data/datasets.json"), getJSON("data/weekly.json"), getJSONSoft("data/home.json"), getJSONSoft("data/news.json"), getJSONSoft("data/companies.json"), getJSONSoft("data/resources.json")]).then(function (res) {
       D.home = (res[4] && typeof res[4] === "object") ? res[4] : null;
       D.papers = arr(res[0] && res[0].papers).filter(function (p) { return p && typeof p.id === "string" && p.id; });
       D.meta = res[1] || {};
@@ -1293,19 +1100,13 @@
       D.datasets = res[2] || { new_datasets: [], used_top: [] };
       D.weekly = res[3] || { reports: [] };
       D.papers.forEach(function (p) { byId[p.id] = p; });
-      initNews(res[6], res[7]);
-      initResources(res[8]);
-      initTopics(res[5]);
+      initNews(res[5], res[6]);
+      initResources(res[7]);
       var gen = document.getElementById("foot-gen");
       if (gen && D.meta.generated_at) gen.textContent = "数据生成于 " + String(D.meta.generated_at).replace("T", " ");
       window.addEventListener("hashchange", function () {
         // 路由切换时关掉还开着的详情抽屉，避免旧论文盖在新视图上
-        // 例外：目标仍是 #/topics 时保留已打开的课题面板（面板的 close 事件是异步的，关掉再开会被它的收尾清掉）
-        var toTopics = parseHash().name === "topics";
-        document.querySelectorAll("dialog[open]").forEach(function (d) {
-          if (toTopics && d.classList.contains("tp-panel")) return;
-          d.close();
-        });
+        document.querySelectorAll("dialog[open]").forEach(function (d) { d.close(); });
         render();
       });
       render();

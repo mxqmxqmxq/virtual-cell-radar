@@ -322,68 +322,6 @@ async function mobileIntegGroup(scheme) {
   await p.close();
 }
 
-// ---- 我的课题：面板 / 标签 / 导入确认 / 首页不重建 / 模块缺失降级 ----
-async function topicsGroup() {
-  const p = await newPage({ w: 1280, h: 800, scheme: "light", reduced: false });
-  let ok = await p.goto(`${BASE}/#/papers`);
-  check(`[topics] ready`, ok);
-  await p.ev(`localStorage.clear()`);
-  await p.ev(`location.hash="#/topics"`); await sleep(1200);
-  check(`[topics] #/topics 打开面板且下方是论文流`, await p.ev(`!!document.querySelector("dialog.tp-panel[open]") && !!document.querySelector(".pcard")`));
-  check(`[topics] 无启用课题时筛选区是「设置我的课题」按钮`, await p.ev(`!!document.querySelector("#f-topic.f-topic-btn")`));
-  await p.ev(`AIVCTopicsUI.close()`); await sleep(900);
-  check(`[topics] 关闭面板后地址回到 #/papers`, await p.ev(`!document.querySelector("dialog.tp-panel") && location.hash.indexOf("#/papers")===0`), await p.ev(`location.hash`));
-  await p.ev(`window.scrollTo(0,300)`);
-  await p.ev(`AIVCTopics.addTopic({name:"测试课题",terms:["single-cell","perturbation","cell"],enabled:true})`); await sleep(700);
-  const t1 = await p.ev(`({hl:Array.from(document.querySelectorAll(".pcard .tag-hl")).map(function(e){return e.textContent}).slice(0,3), nav:document.getElementById("nav-topics-n").textContent, sel:!!document.querySelector("select#f-topic"), y:window.scrollY, err:document.documentElement.dataset.jsError})`);
-  check(`[topics] 添加课题后卡片出现「课题 · 」标签`, t1.hl.length > 0 && t1.hl.every((x) => x.startsWith("课题 · ")), JSON.stringify(t1.hl));
-  check(`[topics] 导航计数=1 且筛选区变为下拉、滚动位置保持`, t1.nav === "1" && t1.sel && t1.y === 300 && t1.err === undefined, JSON.stringify(t1));
-  await p.ev(`(function(){var s=document.getElementById("f-topic");s.value="any";s.dispatchEvent(new Event("change"))})()`); await sleep(500);
-  check(`[topics] 课题筛选写入地址`, await p.ev(`location.hash.indexOf("topic=any")>0`));
-  await p.ev(`Array.from(document.querySelectorAll(".btn")).find(function(b){return b.textContent==="清除筛选"}).click()`); await sleep(300);
-  check(`[topics] 清除筛选同时清掉 topic`, await p.ev(`location.hash.indexOf("topic")<0 && document.getElementById("f-topic").value===""`));
-  await p.ev(`location.hash="#/papers?topic=nope"`); await sleep(900);
-  check(`[topics] 不存在的课题 id：不报错且有可见提示`, await p.ev(`!document.documentElement.dataset.jsError && /不存在或未启用/.test(document.querySelector(".results").textContent)`));
-  // 导入：不点确认就不生效，地址被清理
-  const before = await p.ev(`localStorage.getItem("aivc.topics.v1")`);
-  const hash = await p.ev(`AIVCTopics.encodeShare([{name:"导入课题",terms:["transformer"]}]).hash`);
-  await p.ev(`location.hash=${JSON.stringify(hash)}`); await sleep(1200);
-  const imp = await p.ev(`({dlg:!!document.querySelector("dialog.tp-confirm[open]"), hash:location.hash, ls:localStorage.getItem("aivc.topics.v1"), err:document.documentElement.dataset.jsError})`);
-  check(`[topics] 导入链接弹出确认框`, imp.dlg);
-  check(`[topics] 导入载荷已从地址去掉`, imp.hash.indexOf("import")<0, imp.hash);
-  check(`[topics] 未确认时 localStorage 无变化`, imp.ls === before && imp.err === undefined);
-  await p.ev(`Array.from(document.querySelectorAll("dialog.tp-confirm button")).find(function(b){return b.textContent==="取消"}).click()`); await sleep(700);
-  check(`[topics] 取消后仍无变化`, await p.ev(`localStorage.getItem("aivc.topics.v1")`) === before);
-  await p.ev(`location.hash="#/topics?import=!!bad"`); await sleep(900);
-  check(`[topics] 无效载荷：toast「导入链接无效」且地址被清理`, await p.ev(`/导入链接无效/.test(document.body.textContent) && location.hash.indexOf("import")<0`));
-  // 周报页
-  await p.ev(`location.hash="#/weekly"`); await sleep(1000);
-  check(`[topics] 周报页有「本周与我的课题相关」`, await p.ev(`!!document.querySelector(".wk-topics") && !document.documentElement.dataset.jsError`));
-  // 首页：增删课题不重建
-  await p.ev(`location.hash="#/"`); await sleep(2500);
-  await p.ev(`window.__homeNode=document.querySelector(".hm-home")`);
-  const cv0 = await p.ev(`document.querySelectorAll("canvas").length`);
-  await p.ev(`(function(){var r=AIVCTopics.addTopic({name:"另一个",terms:["transformer"]});AIVCTopics.removeTopic(r.topic.id)})()`); await sleep(800);
-  const c1 = await p.ev(`({same:window.__homeNode===document.querySelector(".hm-home"), canvas:document.querySelectorAll("canvas").length, anim:document.getAnimations().length, err:document.documentElement.dataset.jsError})`);
-  check(`[topics] 首页增删课题不重建（节点同一、canvas 数不变）`, c1.same && c1.err === undefined && c1.canvas === cv0, JSON.stringify(c1));
-  await p.close();
-
-  // 模块缺失：屏蔽 topics.js / topics-ui.js
-  const q = await newPage({ w: 1280, h: 800, scheme: "light", reduced: false });
-  await q.S("Network.enable");
-  await q.S("Network.setBlockedURLs", { urls: ["*assets/topics.js", "*assets/topics-ui.js"] });
-  ok = await q.goto(`${BASE}/#/papers`);
-  check(`[topics-missing] ready`, ok);
-  await sleep(600);
-  const m = await q.ev(`({err:document.documentElement.dataset.jsError, cards:document.querySelectorAll(".pcard").length, nav:document.getElementById("nav-topics").hidden, filter:!!document.querySelector("#f-topic")})`);
-  check(`[topics-missing] 论文流正常、无 jsError、无课题入口`, m.err === undefined && m.cards > 0 && m.nav && !m.filter, JSON.stringify(m));
-  await q.ev(`location.hash="#/topics"`); await sleep(900);
-  check(`[topics-missing] #/topics 降级回 #/papers 且无报错`, await q.ev(`location.hash.indexOf("#/papers")===0 && !document.documentElement.dataset.jsError`));
-  await q.ev(`location.hash="#/weekly"`); await sleep(800);
-  check(`[topics-missing] 周报页正常`, await q.ev(`!document.querySelector(".wk-topics") && !document.documentElement.dataset.jsError && !!document.querySelector(".wk")`));
-  await q.close();
-}
-
 // ---- 知识资源页：卡片 / 筛选同步地址 / 搜索 / 首页入口 / 互链 ----
 async function resourcesGroup(w, h, scheme) {
   const tg = ` ${w}${scheme === "dark" ? " dark" : ""}`;
@@ -425,7 +363,6 @@ try {
   await reducedIntegGroup();
   await mobileIntegGroup("light");
   await mobileIntegGroup("dark");
-  await topicsGroup();
   for (const [w, h] of [[1280, 800], [375, 812]]) for (const sc of ["light", "dark"]) await resourcesGroup(w, h, sc);
 } catch (e) {
   check("脚本运行", false, e.message);

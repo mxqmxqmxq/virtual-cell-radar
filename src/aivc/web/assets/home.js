@@ -261,25 +261,24 @@
       return sec("hm-how", "它如何工作", kids);
     }
 
-    // ---------- E 结尾：让它为我所用 ----------
+    // ---------- E 结尾：探索全站 ----------
     function buildCta() {
       var gen = meta.generated_at ? String(meta.generated_at) : "";
       var lw = (home && home.weekly) || meta.latest_weekly || null;
       var arrow = function () { return el("i", { class: "hm-arr", text: "→" }); };
-      var main;
-      if (typeof api.openTopicsPanel === "function") {
-        main = el("button", { class: "hm-btn hm-btn-solid", type: "button" }, [el("span", { text: "设置我的课题" }), arrow()]);
-        main.addEventListener("click", function () { if (!api.openTopicsPanel(main)) location.hash = "#/papers"; });
-      } else main = link("#/papers", "hm-btn hm-btn-solid", [el("span", { text: "浏览论文流" }), arrow()]);
-      var row = [main, link("#/papers", "hm-btn hm-btn-ghost", [el("span", { text: "论文流" }), arrow()])];
-      row.push(link("#/news", "hm-btn hm-btn-ghost", [el("span", { text: "行业动态" }), arrow()]));
-      row.push(link("#/resources", "hm-btn hm-btn-ghost", [el("span", { text: "知识资源" }), arrow()]));
-      row.push(link(lw && lw.id ? "#/weekly/" + encodeURIComponent(lw.id) : "#/weekly", "hm-btn hm-btn-ghost", [el("span", { text: "周报" }), arrow()]));
-      var cta = el("section", { class: "hm-cta", "data-nav-theme": "dark", "aria-label": "让它为我所用" }, [
+      var row = [
+        link("#/papers", "hm-btn hm-btn-solid", [el("span", { text: "浏览论文流" }), arrow()]),
+        link("#/map", "hm-btn hm-btn-ghost", [el("span", { text: "范式地图" }), arrow()]),
+        link("#/datasets", "hm-btn hm-btn-ghost", [el("span", { text: "数据集" }), arrow()]),
+        link("#/news", "hm-btn hm-btn-ghost", [el("span", { text: "行业动态" }), arrow()]),
+        link("#/resources", "hm-btn hm-btn-ghost", [el("span", { text: "知识资源" }), arrow()]),
+        link(lw && lw.id ? "#/weekly/" + encodeURIComponent(lw.id) : "#/weekly", "hm-btn hm-btn-ghost", [el("span", { text: "周报" }), arrow()])
+      ];
+      var cta = el("section", { class: "hm-cta", "data-nav-theme": "dark", "aria-label": "探索全站" }, [
         buildBg(false),
         el("div", { class: "hm-cta-in" }, [
-          el("h2", { class: "hm-cta-h hm-rise" }, ["让它为", el("span", { class: "hm-mark" }, el("span", { class: "hm-mark-t", text: "你的课题" })), "服务"]),
-          el("p", { class: "hm-cta-p hm-rise", text: "写下几个关键词，论文流、周报和本周速览就会把命中你课题的条目排在前面。课题只保存在本机浏览器里。" }),
+          el("h2", { class: "hm-cta-h hm-rise" }, ["把虚拟细胞进展", el("span", { class: "hm-mark" }, el("span", { class: "hm-mark-t", text: "收入视野" }))]),
+          el("p", { class: "hm-cta-p hm-rise", text: "一站式追踪虚拟细胞每日论文、范式地图、开源数据集、行业动态与每周简报。" }),
           el("div", { class: "hm-cta-row hm-rise" }, row),
           gen ? el("div", { class: "hm-gen mono", text: "数据生成于 " + gen }) : null
         ])

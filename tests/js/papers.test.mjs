@@ -48,7 +48,7 @@ const mkAll = () => [
     relevance: 4, novelty_score: 3, rigor_score: 3, impact_score: 3 })
 ];
 const ids = (l) => l.map((x) => x.id);
-const F = (f, o) => ids(P.filterAndSortPapers(mkAll(), f, o));
+const F = (f) => ids(P.filterAndSortPapers(mkAll(), f));
 
 test("sourceLabel：已知 / 未知 / 空值", () => {
   assert.equal(P.sourceLabel("biorxiv"), "bioRxiv");
@@ -192,18 +192,6 @@ test("from / to 日期区间（含边界）", () => {
   assert.deepEqual(F({ from: "2026-10-04" }), ["a5", "a1", "a2", "a3", "a6"]);
   assert.deepEqual(F({ to: "2026-10-02" }), ["a8", "a4"]);
   assert.deepEqual(F({ from: "2026-10-03", to: "2026-10-04" }), ["a2", "a3", "a6", "a7"]);
-});
-
-test("topic：topicsOf 回调（any 与指定 id），缺 opts 不抛错", () => {
-  const tm = { a1: [{ id: "t1" }], a3: [{ id: "t2" }, { id: "t1" }] };
-  const opts = { topicsOf: (p) => tm[p.id] || [] };
-  assert.deepEqual(F({ topic: "any" }, opts), ["a1", "a3"]);
-  assert.deepEqual(F({ topic: "t1" }, opts), ["a1", "a3"]);
-  assert.deepEqual(F({ topic: "t2" }, opts), ["a3"]);
-  assert.deepEqual(F({ topic: "t9" }, opts), []);
-  assert.doesNotThrow(() => P.filterAndSortPapers(mkAll(), { topic: "t1" }));
-  assert.deepEqual(F({ topic: "t1" }), []);
-  assert.doesNotThrow(() => P.filterAndSortPapers(mkAll(), { topic: "any" }, { topicsOf: () => null }));
 });
 
 test("组合筛选", () => {
