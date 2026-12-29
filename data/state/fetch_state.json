@@ -4,6 +4,26 @@
       "fetch_errors": {},
       "fetched": {
         "arxiv": 0,
+        "biorxiv": 60,
+        "europepmc": 1,
+        "hf_papers": 21,
+        "openalex": 2
+      },
+      "incomplete": {},
+      "kept_after_filter": 14,
+      "llm_api_calls": 13,
+      "llm_errors": 0,
+      "n_duplicates": 1,
+      "n_new": 13,
+      "n_updated": 1,
+      "run_at": "2026-12-29T01:03:39.308305+00:00",
+      "since": "2026-12-27",
+      "until": "2026-12-29"
+    },
+    {
+      "fetch_errors": {},
+      "fetched": {
+        "arxiv": 0,
         "biorxiv": 12,
         "europepmc": 0,
         "hf_papers": 0,
@@ -623,26 +643,6 @@
       "run_at": "2026-12-07T01:03:15.369158+00:00",
       "since": "2026-12-05",
       "until": "2026-12-07"
-    },
-    {
-      "fetch_errors": {},
-      "fetched": {
-        "arxiv": 24,
-        "biorxiv": 114,
-        "europepmc": 14,
-        "hf_papers": 250,
-        "openalex": 86
-      },
-      "incomplete": {},
-      "kept_after_filter": 60,
-      "llm_api_calls": 24,
-      "llm_errors": 8,
-      "n_duplicates": 26,
-      "n_new": 34,
-      "n_updated": 8,
-      "run_at": "2026-12-06T01:03:35.221203+00:00",
-      "since": "2026-11-28",
-      "until": "2026-12-06"
     }
   ],
   "sources": {
@@ -650,36 +650,36 @@
       "consecutive_failures": 0,
       "last_error": null,
       "last_fetched": 0,
-      "last_run_at": "2026-12-28T01:32:45.085327+00:00",
-      "last_success_date": "2026-12-28"
+      "last_run_at": "2026-12-29T01:03:39.308305+00:00",
+      "last_success_date": "2026-12-29"
     },
     "biorxiv": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 12,
-      "last_run_at": "2026-12-28T01:32:45.085327+00:00",
-      "last_success_date": "2026-12-28"
+      "last_fetched": 60,
+      "last_run_at": "2026-12-29T01:03:39.308305+00:00",
+      "last_success_date": "2026-12-29"
     },
     "europepmc": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 0,
-      "last_run_at": "2026-12-28T01:32:45.085327+00:00",
-      "last_success_date": "2026-12-28"
+      "last_fetched": 1,
+      "last_run_at": "2026-12-29T01:03:39.308305+00:00",
+      "last_success_date": "2026-12-29"
     },
     "hf_papers": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 0,
-      "last_run_at": "2026-12-28T01:32:45.085327+00:00",
-      "last_success_date": "2026-12-28"
+      "last_fetched": 21,
+      "last_run_at": "2026-12-29T01:03:39.308305+00:00",
+      "last_success_date": "2026-12-29"
     },
     "openalex": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 4,
-      "last_run_at": "2026-12-28T01:32:45.085327+00:00",
-      "last_success_date": "2026-12-28"
+      "last_fetched": 2,
+      "last_run_at": "2026-12-29T01:03:39.308305+00:00",
+      "last_success_date": "2026-12-29"
     }
   },
   "version": 1
