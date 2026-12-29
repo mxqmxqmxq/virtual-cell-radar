@@ -22,7 +22,6 @@ from .resources import MetricsStore, ResourceStore
 from .resources_site import export_resources
 from .stats import DIRECT_JOURNAL_SOURCES, SOURCE_ORDER, enabled_source_ids
 from .storage import PaperStore
-from .topics import Topic
 
 CIRCLE_LABELS = {"core": "核心圈", "peripheral": "外围圈", "none": "范围外"}
 _WEEK_ID_RE = re.compile(r"^(\d{4})-W(\d{2})$")
@@ -530,7 +529,6 @@ def build_site(
     assets_dir: Path | None = None,
     top_used: int = 30,
     papers: list[Paper] | None = None,
-    topics: list[Topic] | None = None,
     include_local: bool = False,
 ) -> SiteBuildResult:
     today = today or date.today()
@@ -541,7 +539,6 @@ def build_site(
     site_dir.mkdir(parents=True, exist_ok=True)
 
     papers = list(papers) if papers is not None else PaperStore(Path(data_dir)).load_all()
-    topics = list(topics) if topics is not None else list(cfg.topics.topics)
     papers.sort(key=lambda p: (_paper_date(p), p.id), reverse=True)
     weekly = collect_weekly(Path(reports_dir))
     now = datetime.now().replace(microsecond=0).isoformat()
@@ -565,8 +562,6 @@ def build_site(
                                     resources_total=resources_json["count"]),
         data / "datasets.json": build_datasets(papers, top_used),
         data / "weekly.json": {"reports": weekly},
-        data / "topics.json": {"version": 1, "presets": [
-            {"id": t.id, "name": t.name, "terms": list(t.terms), "default_enabled": t.default_enabled} for t in topics]},
         data / "home.json": build_home(cfg, papers, weekly, today, now, Path(reports_dir), news_json),
         data / "news.json": news_json,
         data / "companies.json": export_companies(news_all, papers, cfg, generated_at=now),

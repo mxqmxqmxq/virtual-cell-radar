@@ -6,7 +6,6 @@ from datetime import date
 from pathlib import Path
 
 import pytest
-import yaml
 
 from aivc.config import load_config
 from aivc.llm import cache_key
@@ -80,12 +79,8 @@ def env(tmp_path, config_dir):
     (data / "cache").mkdir(parents=True)
     (data / "cache/llm.jsonl").write_text("".join(json.dumps(c, ensure_ascii=False) + "\n" for c in cache),
                                           encoding="utf-8")
-    # 备份：完整复制 + keywords.yaml
+    # 备份：完整复制
     shutil.copytree(data, backup / "data")
-    (backup / "config").mkdir()
-    (backup / "config/keywords.yaml").write_text(
-        yaml.safe_dump({"my_projects": {"Alpha Proj": ["alpha", "beta gene"], "项目乙": ["gamma-x"]}},
-                       allow_unicode=True), encoding="utf-8")
     return dict(data=data, local=local, backup=backup, config=config_dir, rows=rows, tmp=tmp_path)
 
 
@@ -129,10 +124,6 @@ def test_apply_result(env):
     assert loc["or:1"]["local_file"] == "dir/b.pdf" and loc["or:1"]["tags"] == ["ICLR2027", "seed", "private_dir"]
     # 缓存只剩 3 行
     assert len(_lines(env["data"] / "cache/llm.jsonl")) == 3
-    # topics.yaml
-    t = yaml.safe_load((env["local"] / "topics.yaml").read_text(encoding="utf-8"))["topics"]
-    assert [x["id"] for x in t] == ["alpha-proj", "topic"]
-    assert t[0]["name"] == "Alpha Proj" and t[0]["default_enabled"] is True and t[1]["name"] == "项目乙"
 
 
 def test_llm_dict_unchanged_and_untouched_lines_byte_equal(env):
@@ -169,13 +160,6 @@ def test_existing_local_record_not_duplicated(env):
     mig.main(_args(env, "--apply"))
     ids = [r["id"] for f in (env["local"] / "data/papers").glob("*.jsonl") for r in _lines(f)]
     assert sorted(ids) == sorted(set(ids)) and "seed:1" in ids and len(ids) == 4
-
-
-def test_existing_topics_yaml_not_overwritten(env):
-    env["local"].mkdir()
-    (env["local"] / "topics.yaml").write_text("topics: []\n", encoding="utf-8")
-    mig.main(_args(env, "--apply"))
-    assert (env["local"] / "topics.yaml").read_text(encoding="utf-8") == "topics: []\n"
 
 
 def test_verify_passes_after_apply(env, capsys):
@@ -218,6 +202,7 @@ def test_verify_requires_backup(env):
         mig.main(_args(env, "--verify", backup=False))
 
 
-def test_apply_without_backup_skips_topics(env):
+def test_apply_without_backup(env):
     assert mig.main(_args(env, "--apply", backup=False)) == 0
-    assert not (env["local"] / "topics.yaml").exists()
+    pub = {r["id"] for f in (env["data"] / "papers").glob("*.jsonl") for r in _lines(f)}
+    assert pub == {"or:1", "or:2", "bio:1", "old:1"}

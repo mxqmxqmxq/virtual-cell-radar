@@ -10,7 +10,7 @@ news:    RSS + HTML list pages  ->  keyword / company pre-filter  ->  de-dup and
 resources: curated YAML  ->  GitHub metrics refresh  ->  candidates from papers and news  ->  static site (#/resources)
 ```
 
-The website is a plain static page (no npm build step). Every visitor can define **their own topics** ("My topics") in the browser and see which papers match them; nothing about those topics is sent to a server.
+The website is a plain static page (no npm build step).
 
 - Repository: https://github.com/mxqmxqmxq/virtual-cell-radar
 - Website: https://mxqmxqmxq.github.io/virtual-cell-radar/
@@ -128,22 +128,10 @@ uv run python -m aivc score
 
 A paper is never scored twice: scored records carry `llm_status=scored`, and results are appended to `data/cache/llm.jsonl`.
 
-## My topics
-
-The website has a **My topics** entry in the navigation bar. Each visitor can add topics of their own, for example "spatial omics" with a few keywords, and the site marks every paper whose title, abstract or keywords match.
-
-- **Matching rules (v1).** The text matched is title + abstract + keywords; a topic matches if any of its terms matches. Terms are case-insensitive; spaces and hyphens are equivalent (`single-cell` matches `single cell`); plain English terms also match simple plurals, all-caps acronyms do not (`UCE`); the match must not be glued to a preceding letter or hyphen. A trailing `*` is a prefix match (`transcriptom*`), a leading `*` allows letters before it. Terms containing CJK characters are matched literally as substrings. User input is always escaped, never interpreted as a regular expression. The same rules are implemented in Python (`src/aivc/termmatch.py`) and JavaScript (`src/aivc/web/assets/topics.js`) and checked against shared test cases.
-- **Where it is used.** Matching runs in the browser on the already loaded papers: topic tags on paper cards and in the detail drawer, a topic filter in the paper list, and a "this week, related to my topics" block on weekly report pages.
-- **Where data is stored.** Topics live only in the browser's `localStorage` of the visitor (key `aivc.topics.v1`). Clearing site data removes them.
-- **Sharing.** A topic set can be exported as a link (the payload sits in the URL fragment after `#`, so it is never sent to a server) or as a JSON file. Opening a link or importing a file only shows a confirmation dialog; nothing is merged until the visitor confirms.
-- **Presets by the deployer.** `config/topics.yaml` can list public preset topics (`id`, `name`, `terms`, `default_enabled`). Presets appear on the site as selectable topics. `default_enabled: true` means the preset is switched on by default for visitors (they can still turn it off) and is also used for the "Topic tracking" section of the Markdown daily and weekly reports. With `false` it is only an optional preset and does not appear in those reports. The shipped examples are all `false`.
-- Limits: up to 20 topics, up to 40 terms per topic.
-
 ## Private local profile (`--local`)
 
-For a maintainer who wants private topics or private papers on their own machine, `--local` (or `AIVC_LOCAL=1`) adds a private layer on top of the public data:
+For a maintainer who wants private papers on their own machine, `--local` (or `AIVC_LOCAL=1`) adds a private layer on top of the public data:
 
-- `local/topics.yaml` adds private topics (same format as `config/topics.yaml`);
 - `local/data/` holds private papers, for example the output of `seed`; for a paper that is also in the public data only `local_file` and `tags` are taken from `local/`, and papers only present in `local/` are added;
 - reports and the site are written to `local/reports` and `local/site`, not to `reports/` and `site/`.
 
@@ -152,7 +140,7 @@ uv run python -m aivc --local build-site
 uv run python -m aivc --local serve --port 8001
 ```
 
-Isolation guarantees: `local/` is listed in `.gitignore` and never enters the repository; `seed` writes only into `local/data`, so seed material cannot leak into the public data; without `--local` nothing in `local/` is read; `check-public` verifies that private topic names, absolute paths and non-allowed tags do not appear in the public data, reports, site or repository.
+Isolation guarantees: `local/` is listed in `.gitignore` and never enters the repository; `seed` writes only into `local/data`, so seed material cannot leak into the public data; without `--local` nothing in `local/` is read; `check-public` verifies that absolute paths and non-allowed tags do not appear in the public data, reports, site or repository.
 
 ## Pipeline description
 
@@ -180,10 +168,10 @@ uv run python -m aivc serve        # http://localhost:8000
 ```
 
 - **Weeks.** Calendar weeks, Monday to Sunday, ids like `2026-W45` (ISO numbering). A paper belongs to the week of its `first_seen` date, not its publication date.
-- **Weekly report** (`reports/weekly/YYYY-Www.md`): overview (new papers, circle split, scored vs. unscored), top papers by `final_score` with `novelty_zh`, unscored papers listed separately by keyword score, newly released datasets or benchmarks, paradigm and task distribution compared with the previous week, and, only for topics with `default_enabled: true`, a "Topic tracking" section. When news data exists for the week there is also an "Industry news" section (scored core items, i.e. relevance at least `news.site_min_relevance`, i.e. core items only): major events marked "[major]", the week's top `news.weekly_top_n` events with summary and source links, and a funding table with totals. A week without papers still gets a report if it has news.
+- **Weekly report** (`reports/weekly/YYYY-Www.md`): overview (new papers, circle split, scored vs. unscored), top papers by `final_score` with `novelty_zh`, unscored papers listed separately by keyword score, newly released datasets or benchmarks, and paradigm and task distribution compared with the previous week. When news data exists for the week there is also an "Industry news" section (scored core items, i.e. relevance at least `news.site_min_relevance`, i.e. core items only): major events marked "[major]", the week's top `news.weekly_top_n` events with summary and source links, and a funding table with totals. A week without papers still gets a report if it has news.
 - **Optional LLM overview.** Off by default; set `weekly.llm_overview: true` in `config/pipeline.yaml` for a 3 to 5 sentence summary. It uses the same backend as scoring and is skipped silently if none is available.
 - **Auto build.** `update` and `weekly` rebuild the site when `site.auto_build` is true (use `--no-site` to skip). A failed build only prints a warning. `score`, `backfill`, `seed` and `reindex` do not rebuild; run `build-site` yourself.
-- **Site pages.** Home (`#/`); Paper stream (search, filters by circle, source, scored, must-read, new dataset, task, paradigm, topic, time range; sort by final score, keyword score or date; detail drawer; a paper that mentions a tracked company or one of its models links to that company's profile); Paradigm map (paradigm x task heat map); Datasets / benchmarks; Weekly reports; My topics; **Business news** (`#/news`, three views, see [Business news](#business-news)); **About** (`#/about`: the step-by-step journey of a paper, the four-command terminal walk-through and the FAQ, linked from the home page and the footer); **Knowledge resources** (`#/resources`, see [Knowledge resources](#knowledge-resources)).
+- **Site pages.** Home (`#/`); Paper stream (search, filters by circle, source, scored, must-read, new dataset, task, paradigm, time range; sort by final score, keyword score or date; detail drawer; a paper that mentions a tracked company or one of its models links to that company's profile); Paradigm map (paradigm x task heat map); Datasets / benchmarks; Weekly reports; **Business news** (`#/news`, three views, see [Business news](#business-news)); **About** (`#/about`: the step-by-step journey of a paper, the four-command terminal walk-through and the FAQ, linked from the home page and the footer); **Knowledge resources** (`#/resources`, see [Knowledge resources](#knowledge-resources)).
 - **Access.** Use `serve`; opening `site/index.html` through `file://` cannot load the JSON data. `serve` listens on `127.0.0.1` only. `site/` is generated and git-ignored.
 
 ### Home page structure
@@ -191,10 +179,10 @@ uv run python -m aivc serve        # http://localhost:8000
 The home page has five blocks, each answering a different question in a different form (no run of identical card grids):
 
 1. **Hero** - "What is this and how big is it?" Title with a rotating keyword (including "industry news"), entry buttons, key numbers (papers, scored papers, must-reads, industry events in the last 7 days) and the scoring progress bar; WebGL tunnel background with a CSS fallback.
-2. **This week at a glance** - "What happened lately?" The main body, laid out as a briefing rather than cards. Left, a numbered ranking of papers (score, title, one-line novelty, topic tags), switchable between "All" and "My topics" (with enabled topics, matching papers are moved up and tagged). Right, three stacked lists: industry news (major events first, linking to `#/news`), new datasets, and paradigm trend changes (this period vs. the previous one). The window is a rolling last 7 days, so it is never empty on Mondays; the head links to the full weekly report.
+2. **This week at a glance** - "What happened lately?" The main body, laid out as a briefing rather than cards. Left, a numbered ranking of papers (score, title, one-line novelty). Right, three stacked lists: industry news (major events first, linking to `#/news`), new datasets, and paradigm trend changes (this period vs. the previous one). The window is a rolling last 7 days, so it is never empty on Mondays; the head links to the full weekly report.
 3. **Field pulse** - "Where is the field heading?" Two charts: the paradigm x task heat map and the quarterly funding bar chart (from news data, links to `#/news?view=funding`).
 4. **How it works** - "Where does the data come from and can I trust it?" Data-source chips plus the tabbed pipeline demo, and a link to `#/about`.
-5. **Closing** - "How do I make it mine?" A button that opens the My topics panel, links to the paper stream, industry news and weekly reports, and the data generation time.
+5. **Closing** - Links to the paper stream, industry news, knowledge resources and weekly reports, and the data generation time.
 
 The step-by-step journey of a paper, the four-command terminal and the FAQ moved from the home page to `#/about`. See [How it works in four commands](#how-it-works-in-four-commands-and-faq) below for the same content in text form.
 
@@ -217,7 +205,6 @@ uv run python -m aivc build-site   # 4. export site/ ; then `serve` to preview a
 - *How are weekly reports made?* Calendar weeks (Monday to Sunday, ISO ids), by `first_seen` date.
 - *How do I preview locally?* `build-site`, then `serve` (`--port` to change the port).
 - *What does the home page do with reduced motion?* No looping or moving animation; final states are shown directly.
-- *How do I see only papers for my topic?* Use "My topics" in the navigation bar; topics stay in your browser.
 
 ## Business news
 
@@ -355,12 +342,11 @@ Resource licenses: this project stores only name, link and its own Chinese descr
 
 All configuration lives in `config/*.yaml` and takes effect on the next run.
 
-- **keywords.yaml**: keyword pre-filter. Each group in `groups` has a `circle` (`core` or `peripheral`) and a `weight`; matched weights add up to `keyword_score`; `circle` is the highest-priority circle among matched groups. `min_keyword_score` is the storage threshold, `exclude_terms` are excluded terms. A group may use `all_of: [[A terms], [B terms]]` (at least one term from every sub-list must match) for combinations like method term + biological context. Matching rules are the ones described under [My topics](#my-topics). Run `reindex` after editing.
+- **keywords.yaml**: keyword pre-filter. Each group in `groups` has a `circle` (`core` or `peripheral`) and a `weight`; matched weights add up to `keyword_score`; `circle` is the highest-priority circle among matched groups. `min_keyword_score` is the storage threshold, `exclude_terms` are excluded terms. A group may use `all_of: [[A terms], [B terms]]` (at least one term from every sub-list must match) for combinations like method term + biological context. Term matching rules live in `src/aivc/termmatch.py` (case-insensitive, spaces and hyphens equivalent, simple English plurals, leading/trailing `*` wildcards, literal CJK substrings). Run `reindex` after editing.
 - **sources.yaml**: source switches and parameters (`arxiv`, `biorxiv`, `medrxiv`, `journals_rss`, `openreview`, `news`, `http`, `seed`). medRxiv and journal RSS are disabled. The `news` section (it replaces the former `news_rss` section) holds `enabled`, `delay_seconds`, `user_agent`, `respect_robots` and the `max_date_lookups_per_run` (default 20) and the `feeds` list (26 enabled; each feed accepts `require_date`, `date_from_article`, `prefilter` and `strict_terms`) described in [Business news](#business-news). The `news` section also holds the `html_sources` list (HTML list pages, which also accept `date_scope: before_nearest` and `date_lookback_chars`; see [Business news](#business-news)). `openreview` also holds `api_base_url` and `delay_seconds` used by `refresh-openreview`. `seed.source_dir` is the default seed folder.
 - **scope.yaml**: circle weights (core 1.0, peripheral 0.6) and the `taxonomy` of `tasks` and `paradigms` used by the LLM.
 - **llm.yaml**: `model`, `max_tokens`, `prompt_version` (`v3`), `max_calls_per_run`, `concurrency`, `must_read_threshold` (9), `abstract_max_chars`, `cache_file`, `backend`, `cli_command`, `cli_timeout`.
-- **pipeline.yaml**: `update.default_days`, `backfill_chunk_days`, `dedup.title_threshold`, `report.max_items`, `weekly.*` (`top_n`, `max_unscored`, `max_per_topic`, `llm_overview`, `overview_model`, `overview_max_tokens`), `site.*` (`auto_build`, `port`, `top_datasets_used`), `public.allowed_tags` (tags allowed in public records; everything else counts as private), and the `news` section: `run_with_update`, `default_days`, `keywords` (pre-filter), `strict_keywords` (bilingual word list for strict pre-filtering), `title_threshold` (fuzzy de-dup), `merge_window_days` (event merge window), `max_llm_calls_per_run`, `company_feed_requires_match`, `max_per_company_per_week`, `max_per_company_per_30d`, `rescore_stale_max_calls`, `prompt_version` (`news-v6.1`), `model`, `cache_file`, `site_min_relevance` (6), `site_related_min_relevance` (5), `weekly_top_n` and the `major` rules; and the `resources` section: `maintained_within_days`, `refresh_min_interval_days`, `max_requests_per_run`, `request_delay_seconds`, `run_with_update`, `github_api_base`, `discover_min_dataset_mentions`.
-- **topics.yaml**: public preset topics for visitors, see [My topics](#my-topics).
+- **pipeline.yaml**: `update.default_days`, `backfill_chunk_days`, `dedup.title_threshold`, `report.max_items`, `weekly.*` (`top_n`, `max_unscored`, `llm_overview`, `overview_model`, `overview_max_tokens`), `site.*` (`auto_build`, `port`, `top_datasets_used`), `public.allowed_tags` (tags allowed in public records; everything else counts as private), and the `news` section: `run_with_update`, `default_days`, `keywords` (pre-filter), `strict_keywords` (bilingual word list for strict pre-filtering), `title_threshold` (fuzzy de-dup), `merge_window_days` (event merge window), `max_llm_calls_per_run`, `company_feed_requires_match`, `max_per_company_per_week`, `max_per_company_per_30d`, `rescore_stale_max_calls`, `prompt_version` (`news-v6.1`), `model`, `cache_file`, `site_min_relevance` (6), `site_related_min_relevance` (5), `weekly_top_n` and the `major` rules; and the `resources` section: `maintained_within_days`, `refresh_min_interval_days`, `max_requests_per_run`, `request_delay_seconds`, `run_with_update`, `github_api_base`, `discover_min_dataset_mentions`.
 - **companies.yaml**: the tracked companies, used by the news pipeline for matching and for company profiles. Fields: `id` (used in profile URLs), `name`, `aliases` (alternative names for matching), `url`, `category` (`research_institute`, `biotech`, `pharma`, `big_tech`, `philanthropy`, `other`), `tier` (`top` marks a leading institution, used by the major-event rules), `models` (public models or datasets, shown on the profile) and `paper_terms` (distinctive names matched with whole-word matching against paper titles and abstracts to link papers and companies; never short or common words such as "Arc" or "State"). Only public information.
 
 Environment variables: `ANTHROPIC_API_KEY`, `GITHUB_TOKEN` (optional, only for `resources refresh`), `AIVC_CONFIG_DIR`, `AIVC_DATA_DIR`, `AIVC_SITE_DIR`, `AIVC_LOCAL`, `AIVC_LOCAL_DIR`, `AIVC_SEED_DIR` (see `.env.example`).
@@ -402,7 +388,7 @@ The `Paper` model has a few more optional fields (`venue`, `updated`, `version`,
 
 ```bash
 env -u ANTHROPIC_API_KEY uv run pytest -q          # Python tests, no network access
-node --test "tests/js/*.test.mjs"                  # JavaScript tests (topic matching, news and resource filters)
+node --test "tests/js/*.test.mjs"                  # JavaScript tests (papers, news and resource filters)
 ```
 
 At the time of writing: 602 Python tests and 87 JavaScript tests pass. Python tests use `httpx.MockTransport` with local fixtures (including hand-written GitHub API responses and HTML list pages) and mocked LLM calls; `conftest.py` blocks network access. Quote the glob as shown; pass explicit file names or a glob to `node --test`, because passing the directory fails on some Node versions. `scripts/site_shots.mjs` is an optional dependency-free headless-Chrome regression script for the site.
@@ -431,12 +417,10 @@ The workflows pin `actions/checkout@v7`, `astral-sh/setup-uv@v10.3.3`, `actions/
 uv run python -m aivc check-public
 ```
 
-It is read-only and returns 0 when nothing is found. It checks that public data records have no `seed_pdf` source, no `local_file` and no tags outside `public.allowed_tags`; that reports, site data and repository text files contain no absolute local paths (URLs such as `.../news/home/...` are not mistaken for paths); that every `data/resources/*.yaml` entry and `github_metrics.json` and the `items` of `site/data/resources.json` have http(s) links and a `description_zh` of at most 300 characters; that every `data/news` record and the `items` of `site/data/news.json` use only the allowed keys, have http(s) links, a title of at most 300 characters, `summary_zh` of at most 400 and `significance_zh` of at most 200 characters, and contain no run of 25 or more consecutive English words (a sign of a long quotation); and, when `local/topics.yaml` exists on your machine, that none of your private topic names appear in public places (this step is skipped, with a note, where `local/` does not exist, such as in CI). Fix every reported item before publishing.
+It is read-only and returns 0 when nothing is found. It checks that public data records have no `seed_pdf` source, no `local_file` and no tags outside `public.allowed_tags`; that reports, site data and repository text files contain no absolute local paths (URLs such as `.../news/home/...` are not mistaken for paths); that every `data/resources/*.yaml` entry and `github_metrics.json` and the `items` of `site/data/resources.json` have http(s) links and a `description_zh` of at most 300 characters; and that every `data/news` record and the `items` of `site/data/news.json` use only the allowed keys, have http(s) links, a title of at most 300 characters, `summary_zh` of at most 400 and `significance_zh` of at most 200 characters, and contain no run of 25 or more consecutive English words (a sign of a long quotation). Fix every reported item before publishing.
 
 ## Privacy
 
-- Topics are stored only in the visitor's browser (`localStorage`); the site has no account system and no server-side storage.
-- A share link carries the topics inside the URL fragment (after `#`). Browsers do not send fragments to servers, so the content is not transmitted when the link is opened or when the page loads.
 - The page makes one third-party request: it loads fonts from Google Fonts (`fonts.googleapis.com`, `fonts.gstatic.com`), which reveals the visitor's IP address to Google. Offline or when blocked, the page falls back to system fonts and keeps working.
 - The static site does not use cookies or analytics scripts. Your hosting provider (for example GitHub Pages) has its own access logs.
 

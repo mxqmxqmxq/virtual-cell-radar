@@ -48,15 +48,6 @@ def test_invalid_file(config_dir, tmp_path):
         load_config(tmp_path / "c")
 
 
-def test_topics_loaded_and_optional(config_dir, tmp_path):
-    c = load_config(config_dir)
-    assert len(c.topics.topics) == 3
-    shutil.copytree(config_dir, tmp_path / "c")
-    (tmp_path / "c" / "topics.yaml").unlink()
-    assert load_config(tmp_path / "c").topics.topics == []
-    assert c.pipeline.weekly.max_per_topic == 10
-
-
 def test_company_id_slug():
     from aivc.config import Company
 

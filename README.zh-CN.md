@@ -10,7 +10,7 @@
 资源：  人工精选 YAML  ->  刷新 GitHub 指标  ->  从论文与新闻发现候选  ->  静态站点（#/resources）
 ```
 
-网站是纯静态页面，没有 npm 构建步骤。每位访客都可以在浏览器里设置**自己的课题**（「我的课题」），看到哪些论文与之相关；课题内容不会发送到任何服务器。
+网站是纯静态页面，没有 npm 构建步骤。
 
 - 仓库地址：https://github.com/mxqmxqmxq/virtual-cell-radar
 - 网站：https://mxqmxqmxq.github.io/virtual-cell-radar/
@@ -128,22 +128,10 @@ uv run python -m aivc score
 
 同一篇论文不会重复打分：打分成功的记录带有 `llm_status=scored`，结果同时追加写入 `data/cache/llm.jsonl`。
 
-## 我的课题
-
-网站导航栏里有「我的课题」入口。每位访客可以添加自己的课题（例如「空间组学」加几个关键词），标题、摘要或关键词命中的论文会被打上课题标签。
-
-- **匹配规则（v1）。** 匹配文本为标题 + 摘要 + 关键词，课题的任一词项命中即命中。词项不区分大小写；空格与连字符等价（`single-cell` 匹配 `single cell`）；普通英文词自动匹配简单复数，全大写缩写不加复数（`UCE`）；命中处前面不能紧挨字母或连字符。结尾 `*` 为前缀匹配（`transcriptom*`），开头 `*` 允许前面接字母。含中日韩汉字的词项按字面子串、区分大小写匹配。用户输入一律先转义，绝不会被当作正则。同一套规则在 Python（`src/aivc/termmatch.py`）和 JavaScript（`src/aivc/web/assets/topics.js`）里各实现一份，用共享测试用例保持一致。
-- **在哪里生效。** 匹配在浏览器里对已加载的论文现算：论文卡片与详情抽屉上的课题标签、论文流的课题筛选、周报页的「本周与我的课题相关」。
-- **数据存在哪里。** 课题只保存在访客自己浏览器的 `localStorage`（键 `aivc.topics.v1`），清除站点数据即删除。
-- **分享。** 课题可导出为链接（内容放在 URL 的 `#` 片段里，不会发送给服务器）或 JSON 文件。打开链接或导入文件只会弹出确认框，访客确认后才会合并。
-- **部署者的预设。** 部署者可以在 `config/topics.yaml` 里提供公开预设课题（`id`、`name`、`terms`、`default_enabled`）。预设会作为可选课题出现在网站上。`default_enabled: true` 表示预设对访客默认启用（访客仍可关闭），并且会用于 Markdown 日报、周报里的「主题追踪」一节；`false` 表示只是可选预设，不会出现在这些报告里。仓库自带的示例预设都是 `false`。
-- 上限：最多 20 个课题，每个课题最多 40 个词项。
-
 ## 本机私有档（`--local`）
 
-维护者想在自己的电脑上使用私有课题或私有论文时，可用 `--local`（或 `AIVC_LOCAL=1`）在公开数据之上叠加一层私有数据：
+维护者想在自己的电脑上使用私有论文时，可用 `--local`（或 `AIVC_LOCAL=1`）在公开数据之上叠加一层私有数据：
 
-- `local/topics.yaml` 提供私有课题（格式同 `config/topics.yaml`）；
 - `local/data/` 存放私有论文，例如 `seed` 的导入结果；与公开库同 id 的论文只从 `local/` 取 `local_file` 与 `tags`，只存在于 `local/` 的论文整条追加；
 - 报告与网站输出到 `local/reports`、`local/site`，不写 `reports/` 和 `site/`。
 
@@ -152,7 +140,7 @@ uv run python -m aivc --local build-site
 uv run python -m aivc --local serve --port 8001
 ```
 
-隔离保证：`local/` 写在 `.gitignore` 里，不进入仓库；`seed` 只写 `local/data`，种子内容不会混进公开数据；不带 `--local` 时完全不读取 `local/`；`check-public` 检查私有课题名、绝对路径和白名单之外的 tag 是否出现在公开数据、报告、网站或仓库里。
+隔离保证：`local/` 写在 `.gitignore` 里，不进入仓库；`seed` 只写 `local/data`，种子内容不会混进公开数据；不带 `--local` 时完全不读取 `local/`；`check-public` 检查绝对路径和白名单之外的 tag 是否出现在公开数据、报告、网站或仓库里。
 
 ## 流水线说明
 
@@ -182,10 +170,10 @@ uv run python -m aivc serve        # http://localhost:8000
 `serve --port 9001` 可改用其他端口。
 
 - **周的定义。** 自然周，周一到周日，周 id 形如 `2026-W45`（ISO 周编号）。论文按入库日期 `first_seen` 归周，不按发布日期。
-- **周报**（`reports/weekly/YYYY-Www.md`）：本周概览（新增篇数、圈层分布、已打分与未打分数量）、按 `final_score` 排序的 Top 论文并附 `novelty_zh`、未打分论文（按关键词分排序，单独成节）、本周新发布的数据集或基准、范式与任务分布及与上一周的对比；只有 `default_enabled: true` 的课题才会生成「主题追踪」一节。本周有新闻数据时还有「行业动态」一节（只含已打分且相关度不低于 `news.site_min_relevance` 的条目）：重大事件标 [重大]，本周前 `news.weekly_top_n` 条重要事件（含摘要与来源链接），以及带合计的融资表。本周没有论文但有新闻时，仍会生成周报。
+- **周报**（`reports/weekly/YYYY-Www.md`）：本周概览（新增篇数、圈层分布、已打分与未打分数量）、按 `final_score` 排序的 Top 论文并附 `novelty_zh`、未打分论文（按关键词分排序，单独成节）、本周新发布的数据集或基准、范式与任务分布及与上一周的对比。本周有新闻数据时还有「行业动态」一节（只含已打分且相关度不低于 `news.site_min_relevance` 的条目）：重大事件标 [重大]，本周前 `news.weekly_top_n` 条重要事件（含摘要与来源链接），以及带合计的融资表。本周没有论文但有新闻时，仍会生成周报。
 - **周报 LLM 综述（可选）。** 默认关闭；在 `config/pipeline.yaml` 把 `weekly.llm_overview` 改为 `true`，周报会多一段 3–5 句的综述。后端与打分相同，没有可用后端时自动跳过。
 - **自动建站。** `site.auto_build` 为 `true` 时，`update` 与 `weekly` 结束后自动 `build-site`（`--no-site` 可跳过），建站失败只输出一行警告。`score`、`backfill`、`seed`、`reindex` 之后不会自动建站，需要手动运行 `build-site`。
-- **网站页面。** 首页（`#/`）；论文流（搜索，按圈层、来源、是否已打分、是否必读、是否发布新数据集、任务、范式、课题、时间范围筛选，按最终分、关键词分或日期排序，详情抽屉；论文若提到所跟踪的公司或其模型，会链到该公司档案）；范式地图（范式 × 任务热力图）；数据集 / 基准；周报；我的课题；**商业新闻**（`#/news`，三个视图，见「商业新闻」）；**关于**（`#/about`：一篇论文的分步旅程、命令行四步终端演示与常见问题，从首页和页脚进入）；**知识资源**（`#/resources`，见「知识资源」）。
+- **网站页面。** 首页（`#/`）；论文流（搜索，按圈层、来源、是否已打分、是否必读、是否发布新数据集、任务、范式、时间范围筛选，按最终分、关键词分或日期排序，详情抽屉；论文若提到所跟踪的公司或其模型，会链到该公司档案）；范式地图（范式 × 任务热力图）；数据集 / 基准；周报；**商业新闻**（`#/news`，三个视图，见「商业新闻」）；**关于**（`#/about`：一篇论文的分步旅程、命令行四步终端演示与常见问题，从首页和页脚进入）；**知识资源**（`#/resources`，见「知识资源」）。
 - **访问方式。** 必须通过 `serve` 访问；直接用 `file://` 打开 `site/index.html` 读不到 JSON 数据。`serve` 只监听 `127.0.0.1`。`site/` 是生成产物，已加入 `.gitignore`。
 
 ### 首页结构
@@ -193,10 +181,10 @@ uv run python -m aivc serve        # http://localhost:8000
 首页有 5 个区块，每块回答一个不同的问题，呈现形式各不相同（不再连续出现同样的卡片网格）：
 
 1. **首屏**：「这是什么、规模多大？」大标题与轮换高亮词（含「行业动态」）、入口按钮、关键数字（论文数、已打分数、必读数、近 7 天行业事件）、LLM 打分进度条；WebGL 隧道背景，不支持时回退为 CSS 渐变。
-2. **本周速览**：「最近发生了什么？」首页主体，简报版式而非卡片。左侧是编号的论文排行（分数、标题、一句新意、课题标签），可在「全部 / 我的课题」间切换（有启用的课题时，命中论文排前并带标签）；右侧三段堆叠：行业动态（重大事件置顶，链到 `#/news`）、新数据集、范式趋势变化（本期对比上期）。时间窗是「近 7 天滚动」，所以周一也不会为空；标题处链到完整周报。
+2. **本周速览**：「最近发生了什么？」首页主体，简报版式而非卡片。左侧是编号的论文排行（分数、标题、一句新意）；右侧三段堆叠：行业动态（重大事件置顶，链到 `#/news`）、新数据集、范式趋势变化（本期对比上期）。时间窗是「近 7 天滚动」，所以周一也不会为空；标题处链到完整周报。
 3. **领域脉搏**：「领域往哪走？」两张图：范式 × 任务热力图，以及季度融资柱状图（来自新闻数据，链到 `#/news?view=funding`）。
 4. **它如何工作**：「数据从哪来，可信吗？」数据来源芯片加标签页式流水线演示，并链到 `#/about`。
-5. **结尾**：「怎么让它为我所用？」一个打开「我的课题」面板的按钮，论文流、行业动态、周报的入口，以及数据生成时间。
+5. **结尾**：论文流、行业动态、知识资源与周报的入口，以及数据生成时间。
 
 原先在首页的「一篇论文的旅程」分步区块、命令行终端和常见问题已移到 `#/about`；同样内容的文字版见下面「命令行四步与常见问题」。
 
@@ -219,7 +207,6 @@ uv run python -m aivc build-site   # 4. 导出 site/；再用 serve 在 http://l
 - *周报怎么生成？* 自然周（周一到周日，ISO 编号），按 `first_seen` 划分。
 - *怎么本地预览？* 先 `build-site` 再 `serve`（`--port` 改端口）。
 - *开启「减少动态效果」后首页什么样？* 不播放循环和位移动画，直接显示终态。
-- *怎么只看和我课题相关的论文？* 用导航栏的「我的课题」；课题只保存在你的浏览器里。
 
 ## 商业新闻
 
@@ -357,12 +344,11 @@ uv run python -m aivc update --refresh-resources      # 更新论文与新闻后
 
 所有配置都在 `config/*.yaml`，修改后下次运行即生效。
 
-- **keywords.yaml**：关键词预筛。`groups` 中每个词组有 `circle`（`core` 或 `peripheral`）和 `weight`，命中词组的权重累加为 `keyword_score`，`circle` 取命中词组中优先级最高的一个。`min_keyword_score` 为入库的最低分，`exclude_terms` 为排除词。词组可以写 `all_of: [[A 类词], [B 类词]]`：每个子列表至少命中一个才算命中，用来收「方法词 + 生物语境」这类单独出现太泛的组合。词项匹配规则同「我的课题」一节。改完后运行 `reindex`。
+- **keywords.yaml**：关键词预筛。`groups` 中每个词组有 `circle`（`core` 或 `peripheral`）和 `weight`，命中词组的权重累加为 `keyword_score`，`circle` 取命中词组中优先级最高的一个。`min_keyword_score` 为入库的最低分，`exclude_terms` 为排除词。词组可以写 `all_of: [[A 类词], [B 类词]]`：每个子列表至少命中一个才算命中，用来收「方法词 + 生物语境」这类单独出现太泛的组合。词项匹配规则见 `src/aivc/termmatch.py`（英文不区分大小写、空格与连字符等价、自动匹配简单复数、支持首尾 `*` 通配，含汉字按字面子串匹配）。改完后运行 `reindex`。
 - **sources.yaml**：各来源的开关与参数（`arxiv`、`biorxiv`、`medrxiv`、`journals_rss`、`openreview`、`news`、`http`、`seed`）。medRxiv 与期刊 RSS 未启用。`news` 段（取代原来的 `news_rss` 段）包含 `enabled`、`delay_seconds`、`user_agent`、`respect_robots`、`max_date_lookups_per_run`（默认 20）、`feeds` 列表（26 个已启用；每个 feed 可设 `require_date`、`date_from_article`、`prefilter` 与 `strict_terms`）和 `html_sources` 列表（HTML 列表页，另可设 `date_scope: before_nearest` 与 `date_lookback_chars`），见「商业新闻」。`openreview` 下还有 `refresh-openreview` 使用的 `api_base_url` 与 `delay_seconds`。`seed.source_dir` 为种子目录默认值。
 - **scope.yaml**：核心圈与外围圈的权重（1.0 / 0.6），以及 LLM 抽取使用的任务 `tasks` 与范式 `paradigms` 分类表（`taxonomy`）。
 - **llm.yaml**：`model`、`max_tokens`、`prompt_version`（`v3`）、`max_calls_per_run`、`concurrency`、`must_read_threshold`（9）、`abstract_max_chars`、`cache_file`、`backend`、`cli_command`、`cli_timeout`。
-- **pipeline.yaml**：`update.default_days`、`backfill_chunk_days`、`dedup.title_threshold`、`report.max_items`、`weekly.*`（`top_n`、`max_unscored`、`max_per_topic`、`llm_overview`、`overview_model`、`overview_max_tokens`）、`site.*`（`auto_build`、`port`、`top_datasets_used`），`public.allowed_tags`（公开记录允许保留的 tag，其余视为私有），以及 `news` 段：`run_with_update`、`default_days`、`keywords`（预筛）、`strict_keywords`（严格预筛词表，中英双语）、`title_threshold`（标题模糊去重）、`merge_window_days`（事件合并日期窗）、`company_feed_requires_match`、`max_per_company_per_week`、`max_per_company_per_30d`、`rescore_stale_max_calls`、`max_llm_calls_per_run`、`prompt_version`（`news-v6.1`）、`model`、`cache_file`、`site_min_relevance`（6）、`site_related_min_relevance`（5）、`weekly_top_n` 与 `major` 规则，以及 `resources` 段：`maintained_within_days`、`refresh_min_interval_days`、`max_requests_per_run`、`request_delay_seconds`、`run_with_update`、`github_api_base`、`discover_min_dataset_mentions`。
-- **topics.yaml**：给访客的公开预设课题，见「我的课题」。
+- **pipeline.yaml**：`update.default_days`、`backfill_chunk_days`、`dedup.title_threshold`、`report.max_items`、`weekly.*`（`top_n`、`max_unscored`、`llm_overview`、`overview_model`、`overview_max_tokens`）、`site.*`（`auto_build`、`port`、`top_datasets_used`），`public.allowed_tags`（公开记录允许保留的 tag，其余视为私有），以及 `news` 段：`run_with_update`、`default_days`、`keywords`（预筛）、`strict_keywords`（严格预筛词表，中英双语）、`title_threshold`（标题模糊去重）、`merge_window_days`（事件合并日期窗）、`company_feed_requires_match`、`max_per_company_per_week`、`max_per_company_per_30d`、`rescore_stale_max_calls`、`max_llm_calls_per_run`、`prompt_version`（`news-v6.1`）、`model`、`cache_file`、`site_min_relevance`（6）、`site_related_min_relevance`（5）、`weekly_top_n` 与 `major` 规则，以及 `resources` 段：`maintained_within_days`、`refresh_min_interval_days`、`max_requests_per_run`、`request_delay_seconds`、`run_with_update`、`github_api_base`、`discover_min_dataset_mentions`。
 - **companies.yaml**：所跟踪的公司名单，新闻流水线用它做匹配并生成公司档案。字段：`id`（公司档案页 URL 用）、`name`、`aliases`（匹配用的别名）、`url`、`category`（`research_institute`、`biotech`、`pharma`、`big_tech`、`philanthropy`、`other`）、`tier`（`top` 表示公认头部机构，供重大事件规则使用）、`models`（公开的模型或数据集，展示在档案页）、`paper_terms`（在论文标题与摘要里做词边界匹配、建立论文与公司互链的专名；不要写 Arc、State 之类的短词或普通词）。只写公开信息。
 
 环境变量：`ANTHROPIC_API_KEY`、`GITHUB_TOKEN`（可选，仅 `resources refresh` 使用）、`AIVC_CONFIG_DIR`、`AIVC_DATA_DIR`、`AIVC_SITE_DIR`、`AIVC_LOCAL`、`AIVC_LOCAL_DIR`、`AIVC_SEED_DIR`（见 `.env.example`）。
@@ -402,7 +388,7 @@ uv run python -m aivc update --refresh-resources      # 更新论文与新闻后
 
 ```bash
 env -u ANTHROPIC_API_KEY uv run pytest -q        # Python 测试，不联网
-node --test "tests/js/*.test.mjs"                # JavaScript 测试（课题匹配、新闻与资源筛选）
+node --test "tests/js/*.test.mjs"                # JavaScript 测试（论文、新闻与资源筛选）
 ```
 
 撰写本文时：602 个 Python 测试与 87 个 JavaScript 测试全部通过。Python 测试用 `httpx.MockTransport` 加本地样例（含手写的 GitHub API 响应与 HTML 列表页），LLM 调用使用 mock，`conftest.py` 全局禁止联网。`node --test` 的通配符请像上面那样加引号；请写具体文件或通配符，直接传目录在部分 Node 版本下会报错。`scripts/site_shots.mjs` 是可选的、无依赖的 headless Chrome 网站回归脚本。
@@ -431,12 +417,10 @@ node --test "tests/js/*.test.mjs"                # JavaScript 测试（课题匹
 uv run python -m aivc check-public
 ```
 
-它是只读的，没有问题时返回 0。检查内容：公开数据记录中没有 `seed_pdf` 来源、没有 `local_file`、没有白名单（`public.allowed_tags`）之外的 tag；报告、网站数据和仓库文本文件中没有本机绝对路径（形如 `.../news/home/...` 的网址不会被误判为路径）；`data/resources/*.yaml` 的每个条目与 `github_metrics.json`、`site/data/resources.json` 的 `items` 链接为 http(s)、`description_zh` 不超过 300 字；`data/news` 的每条记录与 `site/data/news.json` 的 `items` 只使用允许的键、链接为 http(s)、标题不超过 300 字符、`summary_zh` 不超过 400 字、`significance_zh` 不超过 200 字，且不含连续 25 个及以上英文单词（疑似长段引用）；本机存在 `local/topics.yaml` 时，其中的私有课题名没有出现在公开位置（没有 `local/` 的环境，如 CI，会跳过这一步并给出说明）。发布前请逐项修复所报问题。
+它是只读的，没有问题时返回 0。检查内容：公开数据记录中没有 `seed_pdf` 来源、没有 `local_file`、没有白名单（`public.allowed_tags`）之外的 tag；报告、网站数据和仓库文本文件中没有本机绝对路径（形如 `.../news/home/...` 的网址不会被误判为路径）；`data/resources/*.yaml` 的每个条目与 `github_metrics.json`、`site/data/resources.json` 的 `items` 链接为 http(s)、`description_zh` 不超过 300 字；`data/news` 的每条记录与 `site/data/news.json` 的 `items` 只使用允许的键、链接为 http(s)、标题不超过 300 字符、`summary_zh` 不超过 400 字、`significance_zh` 不超过 200 字，且不含连续 25 个及以上英文单词（疑似长段引用）。发布前请逐项修复所报问题。
 
 ## 隐私
 
-- 课题只保存在访客自己的浏览器（`localStorage`）里；网站没有账号系统，也没有服务端存储。
-- 分享链接把课题内容放在 URL 的 `#` 片段中。浏览器不会把片段发给服务器，因此打开链接或加载页面时内容不会被传输。
 - 页面会发出一类第三方请求：向 Google Fonts（`fonts.googleapis.com`、`fonts.gstatic.com`）请求字体，这会让 Google 看到访客的 IP 地址。离线或被屏蔽时回退到系统字体，页面照常可用。
 - 静态网站不使用 cookie，也没有统计脚本。托管方（例如 GitHub Pages）有它自己的访问日志。
 

@@ -6,8 +6,6 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from .topics import load_topics
-
 ABS_PATH_RE = re.compile(r"/(Users|home)/[A-Za-z0-9._-]+/")
 _REPORT_PATH_RE = re.compile(r"(/Users/|/home/)")
 EXCLUDE_DIRS = {".git", ".venv", "local", "site", ".shots", ".backup", "node_modules",
@@ -15,7 +13,6 @@ EXCLUDE_DIRS = {".git", ".venv", "local", "site", ".shots", ".backup", "node_mod
 # EXCLUDE_FILES 仅含 uv.lock。仓库根目录的 .git 文件（git worktree 的 gitdir 指针，
 # 内容以 "gitdir:" 开头）在 check_repo_paths 中单独跳过；其他位置的 .git 文件照常扫描。
 EXCLUDE_FILES = {"uv.lock"}
-TOPIC_SCAN_DIRS = ("config", "src", "tests", "docs", "data/resources")
 
 
 def _has_path_hit(rx: re.Pattern, line: str) -> bool:
@@ -406,10 +403,6 @@ def check_site_resources(site_dir: Path) -> list[Issue]:
     return issues
 
 
-def _name_re(name: str) -> re.Pattern:
-    return re.compile(r"(?<!\w)" + re.escape(name) + r"(?!\w)")
-
-
 def _text_files(root: Path):
     for p in sorted(root.rglob("*")):
         if p.is_file():
@@ -427,58 +420,6 @@ def _read_text(p: Path) -> str | None:
         return b.decode("utf-8")
     except UnicodeDecodeError:
         return None
-
-
-def check_private_topics(root: Path, local_dir: Path, reports_dir: Path, site_dir: Path
-                         ) -> tuple[list[Issue], str | None]:
-    """(d) 私有课题名不得出现在公开位置。返回 (问题, 跳过说明)。"""
-    tf = Path(local_dir) / "topics.yaml"
-    if not tf.is_file():
-        return [], f"跳过课题名检查：未找到 {tf}（CI 环境正常）"
-    names = [t.name for t in load_topics(tf)]
-    pats = [(n, _name_re(n)) for n in names if n.strip()]
-    issues: list[Issue] = []
-    root = Path(root)
-
-    def scan_file(p: Path, only_lines=None):
-        txt = _read_text(p)
-        if txt is None:
-            return
-        for i, line in enumerate(txt.splitlines(), 1):
-            if only_lines is not None and i not in only_lines:
-                continue
-            for n, rx in pats:
-                if rx.search(line):
-                    issues.append(Issue(str(p), i, f"出现私有课题名「{n}」"))
-
-    for d in TOPIC_SCAN_DIRS:
-        base = root / d
-        if base.is_dir():
-            for p in _text_files(base):
-                if not (set(p.relative_to(root).parts) & EXCLUDE_DIRS):
-                    scan_file(p)
-    for p in sorted(root.glob("README*.md")):
-        scan_file(p)
-    tj = Path(site_dir) / "data" / "topics.json"
-    if tj.is_file():
-        scan_file(tj)
-    rd = Path(reports_dir)
-    if rd.is_dir():
-        for p in sorted(rd.rglob("*.md")):
-            lines = p.read_text(encoding="utf-8").splitlines()
-            sel: set[int] = set()
-            in_sec = False
-            for i, line in enumerate(lines, 1):
-                if line.startswith("## "):
-                    in_sec = line.strip() == "## 主题追踪"
-                    if in_sec:
-                        sel.add(i)
-                    continue
-                if in_sec or "相关课题" in line:
-                    sel.add(i)
-            if sel:
-                scan_file(p, sel)
-    return issues, None
 
 
 def check_repo_paths(root: Path) -> list[Issue]:
@@ -502,7 +443,7 @@ def check_repo_paths(root: Path) -> list[Issue]:
 
 
 def run_checks(*, root: Path, data_dir: Path, reports_dir: Path, site_dir: Path,
-               local_dir: Path, allowed_tags: list[str]) -> tuple[list[Issue], list[str]]:
+               allowed_tags: list[str]) -> tuple[list[Issue], list[str]]:
     notes: list[str] = []
     issues = check_data(data_dir, allowed_tags)
     issues += check_reports_generic(reports_dir)
@@ -512,9 +453,5 @@ def run_checks(*, root: Path, data_dir: Path, reports_dir: Path, site_dir: Path,
     issues += check_site_news(site_dir)
     issues += check_resources_data(data_dir)
     issues += check_site_resources(site_dir)
-    ti, note = check_private_topics(root, local_dir, reports_dir, site_dir)
-    issues += ti
-    if note:
-        notes.append(note)
     issues += check_repo_paths(root)
     return issues, notes

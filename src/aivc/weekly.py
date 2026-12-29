@@ -24,11 +24,9 @@ from .report import (
     _score_line,
     _scored_key,
     _unscored_key,
-    title_with_topics,
 )
 from .stats import DIRECT_JOURNAL_SOURCES, enabled_source_ids
 from .storage import PaperStore
-from .topics import Topic, match_topics, report_topics
 
 log = logging.getLogger(__name__)
 
@@ -90,16 +88,10 @@ def _label_list(ids: list[str], mapping: dict[str, str]) -> str:
     return ", ".join(mapping.get(i, i) for i in ids) if ids else "—"
 
 
-def _sort_key_any(p: Paper) -> tuple:
-    if _is_scored(p):
-        return (0, *_scored_key(p))
-    return (1, -p.keyword_score, 0.0, p.title)
-
-
-def _top_entry(n: int, p: Paper, tasks_l: dict, par_l: dict, topics: list[Topic] | None = None) -> list[str]:
+def _top_entry(n: int, p: Paper, tasks_l: dict, par_l: dict) -> list[str]:
     llm = p.llm
     assert llm is not None
-    title = title_with_topics(p, topics)
+    title = _line(p.title)
     score = p.final_score if p.final_score is not None else 0.0
     lines = [
         f"### {n}. {title}",
@@ -169,11 +161,8 @@ def render_weekly(
     *,
     today: date | None = None,
     overview: str | None = None,
-    topics: list[Topic] | None = None,
     news: list[NewsItem] | None = None,
 ) -> str:
-    if topics is None:
-        topics = report_topics(cfg.topics.topics)
     wcfg = cfg.pipeline.weekly
     wid = week_id(start)
     prev_start, prev_end = start - timedelta(days=7), end - timedelta(days=7)
@@ -236,7 +225,7 @@ def render_weekly(
         out += ["本周暂无已打分论文，无法生成 Top 榜单。", ""]
     else:
         for n, p in enumerate(top, 1):
-            out.extend(_top_entry(n, p, tasks_l, par_l, topics))
+            out.extend(_top_entry(n, p, tasks_l, par_l))
             out.append("")
 
     # Unscored
@@ -272,34 +261,6 @@ def render_weekly(
     out += _dist_table("范式分布（对比上周）", "范式", scored, prev_scored, "paradigms", par_l)
     out += _dist_table("任务分布（对比上周）", "任务", scored, prev_scored, "tasks", tasks_l)
 
-    # topic tracking
-    if topics:
-        out += ["## 主题追踪", ""]
-        any_hit = False
-        for topic in topics:
-            hits = [p for p in papers if topic.id in {t.id for t in match_topics(p, [topic])}]
-            if not hits:
-                continue
-            any_hit = True
-            items = sorted(hits, key=_sort_key_any)
-            shown = items[: max(wcfg.max_per_topic, 0)]
-            out += [f"### {_line(topic.name)}", ""]
-            for p in shown:
-                if _is_scored(p):
-                    tag = f"{p.final_score if p.final_score is not None else 0.0:.1f} 分"
-                else:
-                    tag = f"未打分，关键词分 {p.keyword_score:.1f}"
-                line = f"- {_line(p.title)} — {tag} · {p.source} · {_date_str(p)}"
-                if p.url:
-                    line += f" · [原文]({p.url})"
-                out.append(line)
-            if len(items) > len(shown):
-                out.append("")
-                out.append(f"> 另有 {len(items) - len(shown)} 篇。")
-            out.append("")
-        if not any_hit:
-            out += ["本周无命中主题的论文。", ""]
-
     return "\n".join(out).rstrip("\n") + "\n"
 
 
@@ -312,14 +273,13 @@ def write_weekly(
     *,
     today: date | None = None,
     overview: str | None = None,
-    topics: list[Topic] | None = None,
     news: list[NewsItem] | None = None,
 ) -> Path:
     d = Path(reports_dir) / "weekly"
     d.mkdir(parents=True, exist_ok=True)
     path = d / f"{week_id(start)}.md"
     path.write_text(
-        render_weekly(all_papers, start, end, cfg, today=today, overview=overview, topics=topics, news=news),
+        render_weekly(all_papers, start, end, cfg, today=today, overview=overview, news=news),
         encoding="utf-8"
     )
     return path
@@ -411,7 +371,6 @@ def run_weekly(
     end: date | None = None,
     today: date | None = None,
     scorer=None,
-    topics: list[Topic] | None = None,
     papers: list[Paper] | None = None,
     news: list[NewsItem] | None = None,
 ) -> WeeklyResult:
@@ -437,7 +396,7 @@ def run_weekly(
     if cfg.pipeline.weekly.llm_overview and in_week:
         overview = _generate_overview(cfg, in_week, Path(data_dir), scorer, notes)
     path = write_weekly(
-        papers, start, stop, cfg, Path(reports_dir), today=today, overview=overview, topics=topics, news=news
+        papers, start, stop, cfg, Path(reports_dir), today=today, overview=overview, news=news
     )
     return WeeklyResult(
         path=path,

@@ -96,21 +96,13 @@ def test_papers_json_include_local(env):
     assert all("highlight" not in p for p in by.values())
 
 
-def test_topics_json(env):
+def test_exported_data_files(env):
     _build(env)
-    d = _j(env[4], "topics.json")
-    assert d["version"] == 1 and isinstance(d["presets"], list) and len(d["presets"]) == len(env[0].topics.topics)
-    for pr in d["presets"]:
-        assert set(pr) == {"id", "name", "terms", "default_enabled"}
-
-
-def test_topics_json_empty_and_param(env):
-    _build(env, topics=[])
-    assert _j(env[4], "topics.json") == {"version": 1, "presets": []}
-    from aivc.topics import Topic
-    _build(env, topics=[Topic(id="t-1", name="T", terms=["abc", "x*y"], default_enabled=True)])
-    assert _j(env[4], "topics.json")["presets"] == [
-        {"id": "t-1", "name": "T", "terms": ["abc", "x*y"], "default_enabled": True}]
+    names = {p.name for p in (env[4] / "data").glob("*.json")}
+    assert names == {
+        "papers.json", "meta.json", "datasets.json", "weekly.json",
+        "home.json", "news.json", "companies.json", "resources.json",
+    }
 
 
 def test_build_site_papers_param(env):

@@ -57,53 +57,6 @@ def test_site_data(tmp_path):
     assert len(pc.check_site_data(tmp_path)) == 3
 
 
-# (d)
-def _topics(local: Path):
-    _w(local / "topics.yaml", "topics:\n  - id: sec\n    name: SecretTopic\n    terms: [foo]\n")
-
-
-def test_topic_skipped_without_local(tmp_path):
-    issues, note = pc.check_private_topics(tmp_path, tmp_path / "nolocal", tmp_path / "r", tmp_path / "s")
-    assert issues == [] and note
-
-
-def test_topic_in_code_and_config(tmp_path):
-    root = tmp_path / "repo"
-    _topics(tmp_path / "local")
-    _w(root / "src/a.py", "x = 'SecretTopic'\n")
-    _w(root / "config/t.yaml", "name: SecretTopicX\n")   # 非整词，不报
-    _w(root / "README.md", "hello\nsecrettopic\n")       # 区分大小写，不报
-    _w(root / "site-data/x", "SecretTopic")              # 不在扫描范围
-    issues, note = pc.check_private_topics(root, tmp_path / "local", tmp_path / "r", tmp_path / "s")
-    assert note is None
-    assert [(Path(i.path).name, i.line) for i in issues] == [("a.py", 1)]
-
-
-def test_topic_in_site_topics_json(tmp_path):
-    _topics(tmp_path / "local")
-    _w(tmp_path / "s/data/topics.json", '[{"name": "SecretTopic"}]')
-    issues, _ = pc.check_private_topics(tmp_path / "repo", tmp_path / "local", tmp_path / "r", tmp_path / "s")
-    assert len(issues) == 1
-
-
-def test_topic_in_reports_contexts(tmp_path):
-    _topics(tmp_path / "local")
-    rep = tmp_path / "r"
-    _w(rep / "weekly/w.md", "\n".join([
-        "# 周报",
-        "## Top 论文",
-        "### SecretTopic for cells",            # 论文标题：不报
-        "摘要提到 SecretTopic",                 # 正文：不报
-        "- 相关课题：SecretTopic",              # 后缀：报（第 5 行）
-        "## 主题追踪",
-        "### SecretTopic",                       # 章节内：报（第 7 行）
-        "## 未打分",
-        "SecretTopic again",                    # 章节外：不报
-    ]) + "\n")
-    issues, _ = pc.check_private_topics(tmp_path / "repo", tmp_path / "local", rep, tmp_path / "s")
-    assert sorted(i.line for i in issues) == [5, 7]
-
-
 # (e)
 def test_repo_paths(tmp_path):
     _w(tmp_path / "a.py", "ok = 1\n")
@@ -284,14 +237,6 @@ def test_site_resources(tmp_path):
     _w(tmp_path / "data/resources.json", json.dumps({"items": bad}))
     msgs = " ".join(i.message for i in pc.check_site_resources(tmp_path))
     assert "白名单外" in msgs and "status=candidate" in msgs and "http(s)" in msgs
-
-
-def test_topic_in_data_resources(tmp_path):
-    root = tmp_path / "repo"
-    _topics(tmp_path / "local")
-    _ry(root / "data/resources/repos.yaml", [_res(description_zh="涉及 SecretTopic 的说明")])
-    issues, _ = pc.check_private_topics(root, tmp_path / "local", tmp_path / "r", tmp_path / "s")
-    assert len(issues) == 1 and "repos.yaml" in issues[0].path
 
 
 # ---- v2: state 与新字段 ----

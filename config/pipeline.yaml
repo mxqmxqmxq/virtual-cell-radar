@@ -16,7 +16,6 @@ report:
 weekly:
   top_n: 10             # Top 论文条数
   max_unscored: 15      # 未打分一节最多列出的条数
-  max_per_topic: 10    # 「主题追踪」每个课题最多列出的论文数
   llm_overview: false   # 是否用 LLM 写「本周综述」（默认关闭）
   overview_model: null  # 综述所用模型；null 则用 llm.yaml 的 model
   overview_max_tokens: 600

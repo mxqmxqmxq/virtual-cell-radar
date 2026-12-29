@@ -9,8 +9,6 @@ from typing import Any, Literal
 import yaml
 from pydantic import BaseModel, Field, ValidationError, model_validator
 
-from .topics import Topic, load_topics
-
 
 class KeywordGroup(BaseModel):
     name: str
@@ -342,7 +340,6 @@ class ReportConfig(BaseModel):
 class WeeklyConfig(BaseModel):
     top_n: int = 10
     max_unscored: int = 15
-    max_per_topic: int = 10
     llm_overview: bool = False
     overview_model: str | None = None
     overview_max_tokens: int = 600
@@ -474,10 +471,6 @@ class PipelineConfig(BaseModel):
     resources: ResourcesConfig = Field(default_factory=ResourcesConfig)
 
 
-class TopicsConfig(BaseModel):
-    topics: list[Topic] = Field(default_factory=list)
-
-
 class AppConfig(BaseModel):
     keywords: KeywordsConfig
     sources: SourcesConfig
@@ -485,7 +478,6 @@ class AppConfig(BaseModel):
     scope: ScopeConfig
     llm: LLMConfig
     pipeline: PipelineConfig
-    topics: TopicsConfig = Field(default_factory=TopicsConfig)
 
 
 def _load(config_dir: Path, name: str, model: type[BaseModel]) -> Any:
@@ -508,5 +500,4 @@ def load_config(config_dir: Path) -> AppConfig:
         scope=_load(d, "scope", ScopeConfig),
         llm=_load(d, "llm", LLMConfig),
         pipeline=_load(d, "pipeline", PipelineConfig),
-        topics=TopicsConfig(topics=load_topics(d / "topics.yaml")),
     )

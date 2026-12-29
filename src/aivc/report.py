@@ -7,7 +7,6 @@ from pathlib import Path
 
 from .models import LLMAnnotation, NewsItem, Paper
 from .news_report import render_major_section
-from .topics import Topic, match_topics
 
 _CIRCLE_CN = {"core": "核心圈", "peripheral": "外围圈", "none": "范围外"}
 _SECTION_MUST_READ = "值得精读"
@@ -43,15 +42,6 @@ def _authors(p: Paper) -> str:
 
 def _join_or_dash(items: list[str]) -> str:
     return ", ".join(items) if items else "—"
-
-
-def title_with_topics(p: Paper, topics: list[Topic] | None) -> str:
-    title = _one_line(p.title)
-    if topics:
-        names = [t.name for t in match_topics(p, topics)]
-        if names:
-            title += f" 【相关课题：{', '.join(names)}】"
-    return title
 
 
 def _must_read_heading(threshold: float | None) -> str:
@@ -110,7 +100,7 @@ def _links_line(p: Paper) -> str | None:
     return "- 链接：" + " · ".join(parts)
 
 
-def _scored_entry(n: int, p: Paper, topics: list[Topic] | None = None) -> list[str]:
+def _scored_entry(n: int, p: Paper) -> list[str]:
     llm: LLMAnnotation | None = p.llm
     assert llm is not None  # guaranteed by _is_scored
     score = p.final_score if p.final_score is not None else 0.0
@@ -120,7 +110,7 @@ def _scored_entry(n: int, p: Paper, topics: list[Topic] | None = None) -> list[s
     else:
         new_ds = "否"
     lines = [
-        f"### {n}. {title_with_topics(p, topics)}",
+        f"### {n}. {_one_line(p.title)}",
         "",
         _score_line(p, score),
         f"- 作者：{_authors(p)}",
@@ -137,9 +127,9 @@ def _scored_entry(n: int, p: Paper, topics: list[Topic] | None = None) -> list[s
     return lines
 
 
-def _unscored_line(p: Paper, topics: list[Topic] | None = None) -> str:
+def _unscored_line(p: Paper) -> str:
     line = (
-        f"- **{title_with_topics(p, topics)}** — {p.source} · {_date_str(p)} · "
+        f"- **{_one_line(p.title)}** — {p.source} · {_date_str(p)} · "
         f"关键词分 {p.keyword_score:.1f}（{_circle_cn(p)}）"
         f"· 命中：{_join_or_dash(p.matched_keywords)}"
     )
@@ -166,7 +156,6 @@ def render_daily(
     notes: list[str] | None = None,
     max_items: int = 200,
     title: str | None = None,
-    topics: list[Topic] | None = None,
     must_read_threshold: float | None = None,
     pinned_news: list[NewsItem] | None = None,
 ) -> str:
@@ -234,14 +223,14 @@ def render_daily(
         body.append("")
         for p in items:
             n += 1
-            body.extend(_scored_entry(n, p, topics))
+            body.extend(_scored_entry(n, p))
             body.append("")
 
     if visible_unscored:
         body.append(f"## {_SECTION_UNSCORED}")
         body.append("")
         for p in visible_unscored:
-            body.append(_unscored_line(p, topics))
+            body.append(_unscored_line(p))
         body.append("")
 
     out.extend(body)
@@ -262,7 +251,6 @@ def write_daily(
     subdir: str = "daily",
     filename: str | None = None,
     title: str | None = None,
-    topics: list[Topic] | None = None,
     must_read_threshold: float | None = None,
     pinned_news: list[NewsItem] | None = None,
 ) -> Path:
@@ -279,7 +267,6 @@ def write_daily(
         notes=notes,
         max_items=max_items,
         title=title,
-        topics=topics,
         must_read_threshold=must_read_threshold,
         pinned_news=pinned_news,
     )

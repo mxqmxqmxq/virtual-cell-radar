@@ -11,9 +11,7 @@
   3. 所有公开记录删除 "highlight" 键。
   4. 公开月份文件变空则删除（保留 .gitkeep）。
   5. data/cache/llm.jsonl 只保留当前 prompt_version 且 key 属于某条公开论文的行。
-  6. 给了 --backup-dir 且 <local-dir>/topics.yaml 不存在时，从备份的 keywords.yaml 的
-     my_projects 生成 <local-dir>/topics.yaml。
-  7. local 里已有同 id 记录时不重复写，可重复执行。
+  6. local 里已有同 id 记录时不重复写，可重复执行。
 
 用法：
   uv run python scripts/migrate_public_data.py                       # dry-run
@@ -25,18 +23,14 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
-
-import yaml
 
 from aivc.config import load_config
 from aivc.llm import cache_key
 from aivc.models import Paper
 from aivc.storage import load_overlay
-from aivc.topics import Topic
 
 CACHE_REL = Path("cache") / "llm.jsonl"
 VERIFY_SAME = ["llm", "llm_status", "final_score", "must_read", "title", "abstract",
@@ -101,53 +95,9 @@ class Plan:
     local_changed: set[str] = field(default_factory=set)
     cache_lines: list[str] = field(default_factory=list)
     cache_exists: bool = False
-    topics_text: str | None = None
-    topics_note: str | None = None
 
 
-def make_id(name: str, used: set[str]) -> str:
-    base = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:40].strip("-")
-    if not base:
-        base = "topic"
-    cand, n = base, 2
-    while cand in used:
-        suffix = f"-{n}"
-        cand = base[: 40 - len(suffix)] + suffix
-        n += 1
-    used.add(cand)
-    return cand
-
-
-def topics_from_backup(backup_dir: Path) -> tuple[str | None, str | None]:
-    kw = backup_dir / "config" / "keywords.yaml"
-    if not kw.is_file():
-        return None, f"备份中没有 {kw}，未生成 topics.yaml"
-    data = yaml.safe_load(kw.read_text(encoding="utf-8")) or {}
-    mp = data.get("my_projects") if isinstance(data, dict) else None
-    if not mp:
-        return None, "备份的 keywords.yaml 没有 my_projects，未生成 topics.yaml"
-    items: list[tuple[str, list[str]]] = []
-    if isinstance(mp, dict):
-        items = [(str(k), list(v or [])) for k, v in mp.items()]
-    elif isinstance(mp, list):
-        for e in mp:
-            if isinstance(e, dict) and "name" in e:
-                items.append((str(e["name"]), list(e.get("terms") or e.get("keywords") or [])))
-    topics, used, skipped = [], set(), []
-    for name, terms in items:
-        try:
-            t = Topic(id=make_id(name, used), name=name, terms=[str(x) for x in terms], default_enabled=True)
-        except Exception as e:  # 单个课题无效不应阻止其余
-            skipped.append(f"{name}: {e}")
-            continue
-        topics.append(t.model_dump())
-    note = f"跳过 {len(skipped)} 个无效课题: " + "; ".join(skipped) if skipped else None
-    if not topics:
-        return None, note or "my_projects 为空"
-    return yaml.safe_dump({"topics": topics}, allow_unicode=True, sort_keys=False), note
-
-
-def build_plan(data_dir: Path, local_dir: Path, config_dir: Path, backup_dir: Path | None) -> Plan:
+def build_plan(data_dir: Path, local_dir: Path, config_dir: Path) -> Plan:
     cfg = load_config(config_dir)
     allowed = set(cfg.pipeline.public.allowed_tags)
     plan = Plan()
@@ -224,9 +174,6 @@ def build_plan(data_dir: Path, local_dir: Path, config_dir: Path, backup_dir: Pa
             else:
                 plan.cache_drop += 1
 
-    # topics.yaml
-    if backup_dir is not None and not (local_dir / "topics.yaml").exists():
-        plan.topics_text, plan.topics_note = topics_from_backup(backup_dir)
     return plan
 
 
@@ -241,12 +188,8 @@ def print_plan(plan: Plan, applied: bool) -> None:
     print(f"{pre}删除的空月份文件    : {len(plan.empty_months)}" +
           (f" ({', '.join(plan.empty_months)})" if plan.empty_months else ""))
     print(f"缓存保留/丢弃行数       : {plan.cache_keep}/{plan.cache_drop}")
-    if plan.topics_text:
-        print("topics.yaml             : 将从备份生成" if not applied else "topics.yaml             : 已生成")
-    if plan.topics_note:
-        print(f"topics.yaml 提示        : {plan.topics_note}")
     nothing = not (plan.changed_months or plan.local_written or plan.empty_months
-                   or plan.cache_drop or plan.topics_text)
+                   or plan.cache_drop)
     if nothing:
         print("无事可做")
 
@@ -264,8 +207,6 @@ def apply_plan(plan: Plan, data_dir: Path, local_dir: Path) -> None:
             (pdir / fname).unlink(missing_ok=True)
     if plan.cache_exists and plan.cache_drop:
         _atomic_write(data_dir / CACHE_REL, "".join(l + "\n" for l in plan.cache_lines))
-    if plan.topics_text:
-        _atomic_write(local_dir / "topics.yaml", plan.topics_text)
 
 
 # ------------------------------------------------------------------ verify
@@ -351,8 +292,8 @@ def main(argv: list[str] | None = None) -> int:
             ap.error("--verify 需要 --backup-dir")
         return verify(a.data_dir, a.local_dir, a.config_dir, a.backup_dir)
     if a.apply and a.backup_dir is None:
-        print("警告：未给 --backup-dir，将无法 --verify，也不会生成 topics.yaml", file=sys.stderr)
-    plan = build_plan(a.data_dir, a.local_dir, a.config_dir, a.backup_dir)
+        print("警告：未给 --backup-dir，将无法 --verify", file=sys.stderr)
+    plan = build_plan(a.data_dir, a.local_dir, a.config_dir)
     if a.apply:
         apply_plan(plan, a.data_dir, a.local_dir)
         print_plan(plan, applied=True)

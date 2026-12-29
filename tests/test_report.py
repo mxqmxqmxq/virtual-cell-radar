@@ -2,10 +2,7 @@ from datetime import date, datetime
 
 from aivc.models import LLMAnnotation, Paper
 from aivc.report import render_daily, write_daily
-from aivc.topics import Topic
 
-TOPIC_A = Topic(id="a", name="课题甲", terms=["must title"])
-TOPIC_B = Topic(id="b", name="课题乙", terms=["another must", "must title"])
 RUN = date(2026, 11, 14)
 WINDOW = (date(2026, 11, 11), RUN)
 
@@ -134,25 +131,6 @@ def test_scored_sort_tiebreak_by_keyword_score():
 def test_unscored_sorted_by_keyword_score():
     out = render_daily(fixture_papers(), RUN)
     assert out.index("**Unscored Paper**") < out.index("**Lower Unscored**")
-
-
-def test_topic_suffix_in_heading():
-    out = render_daily(fixture_papers(), RUN, topics=[TOPIC_A, TOPIC_B])
-    assert "### 2. Must Title 【相关课题：课题甲, 课题乙】" in out
-    assert "### 1. Another Must 【相关课题：课题乙】" in out
-    assert "### 3. Other Scored\n" in out
-
-
-def test_no_topics_no_suffix():
-    for topics in (None, []):
-        out = render_daily(fixture_papers(), RUN, topics=topics)
-        assert "相关课题" not in out
-
-
-def test_topic_suffix_on_unscored_line():
-    t = Topic(id="u", name="课题甲", terms=["lower unscored"])
-    out = render_daily(fixture_papers(), RUN, topics=[t])
-    assert "**Lower Unscored 【相关课题：课题甲】**" in out
 
 
 def test_must_read_threshold_text():

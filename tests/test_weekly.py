@@ -7,7 +7,6 @@ from aivc.config import load_config
 from aivc.llm import LLMCache, LLMScorer
 from aivc.models import LLMAnnotation, Paper
 from aivc.storage import PaperStore
-from aivc.topics import Topic
 from aivc.weekly import (
     last_complete_week,
     parse_week,
@@ -143,44 +142,12 @@ def test_in_progress_note(cfg):
     assert "本周尚未结束，数据截至 2026-11-14" in md
 
 
-TA = Topic(id="a", name="课题甲", terms=["alpha"])
-TB = Topic(id="b", name="课题乙", terms=["beta"])
-
-
-def test_topic_groups(cfg):
-    cfg.pipeline.weekly.max_per_topic = 1
-    ps = [
-        paper(1, date(2026, 10, 27), score=9, title="HA alpha"),
-        paper(2, date(2026, 10, 27), kw=5, title="HB alpha"),
-        paper(3, date(2026, 10, 27), kw=2, title="HC beta"),
-    ]
-    md = render(cfg, ps, topics=[TA, TB])
-    sec = md[md.index("## 主题追踪"):]
-    assert sec.index("### 课题甲") < sec.index("### 课题乙")
-    assert "HA alpha" in sec and "HC beta" in sec and "HB alpha" not in sec
-    assert "另有 1 篇。" in sec
-    assert "个人课题" not in md
-    assert "HA alpha 【相关课题：课题甲】" in md  # Top entry suffix
-
-
-def test_topics_no_hit(cfg):
-    md = render(cfg, [paper(1, date(2026, 10, 27), score=9, title="Plain")], topics=[TA])
-    assert "## 主题追踪" in md and "本周无命中主题的论文。" in md
-
-
-def test_no_topics_no_section(cfg):
-    ps = [paper(1, date(2026, 10, 27), score=9, title="HA alpha")]
-    for topics in (None, []):
-        md = render(cfg, ps, topics=topics)
-        assert "主题追踪" not in md and "相关课题" not in md
-
-
-def test_run_weekly_topics_and_papers(cfg, tmp_path):
+def test_run_weekly_with_papers_param(cfg, tmp_path):
     ps = [paper(1, date(2026, 10, 27), score=9, title="HA alpha")]
     res = run_weekly(cfg, data_dir=tmp_path / "data", reports_dir=tmp_path / "reports",
-                     week="2026-W44", today=TODAY, topics=[TA], papers=ps)
+                     week="2026-W44", today=TODAY, papers=ps)
     text = res.path.read_text(encoding="utf-8")
-    assert res.n_total == 1 and "### 课题甲" in text
+    assert res.n_total == 1 and "HA alpha" in text
 
 
 def test_cross_month_run(cfg, tmp_path):

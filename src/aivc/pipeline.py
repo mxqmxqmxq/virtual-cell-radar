@@ -22,7 +22,6 @@ from .seed import collect_seed
 from .state import FetchState
 from .storage import PaperStore, load_overlay
 from .textutil import normalize_doi
-from .topics import Topic, report_topics
 
 log = logging.getLogger("aivc.pipeline")
 
@@ -247,7 +246,6 @@ def run_update(
     report_subdir: str = "daily",
     report_filename: str | None = None,
     report_title: str | None = None,
-    topics: list[Topic] | None = None,
     pinned_news: list | None = None,
 ) -> RunSummary:
     until = today or date.today()
@@ -324,7 +322,6 @@ def run_update(
             list(same_day.values()), until, Path(reports_dir), window=(since, until), notes=s.notes,
             max_items=cfg.pipeline.report.max_items, subdir=report_subdir,
             filename=report_filename, title=report_title,
-            topics=report_topics(cfg.topics.topics) if topics is None else topics,
             must_read_threshold=cfg.llm.must_read_threshold,
             pinned_news=pinned_news,
         )
@@ -353,7 +350,6 @@ def run_backfill(
     today: date | None = None,
     fetchers: list[Fetcher] | None = None,
     scorer: LLMScorer | None = None,
-    topics: list[Topic] | None = None,
 ) -> RunSummary:
     if days < 1:
         raise PipelineError("--days 必须为正整数")
@@ -396,7 +392,6 @@ def run_backfill(
         all_new, until, Path(reports_dir), window=(since, until), notes=total.notes,
         max_items=cfg.pipeline.report.max_items, subdir="backfill",
         filename=f"{until.isoformat()}_{days}d.md", title=f"AIVC 回填 · 最近 {days} 天",
-        topics=report_topics(cfg.topics.topics) if topics is None else topics,
         must_read_threshold=cfg.llm.must_read_threshold,
     )
     return total

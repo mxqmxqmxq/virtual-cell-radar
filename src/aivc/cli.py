@@ -23,7 +23,6 @@ from .resources import KIND_ORDER
 from .state import FetchState
 from .stats import compute_stats, render_stats
 from .storage import PaperStore, load_overlay
-from .topics import load_topics, merge_topics, report_topics
 
 log = logging.getLogger("aivc.cli")
 
@@ -42,7 +41,7 @@ def _build_parser() -> argparse.ArgumentParser:
                    help="静态网站输出目录（默认 AIVC_SITE_DIR 或 ./site）")
     p.add_argument("--local", action="store_true",
                    default=os.environ.get("AIVC_LOCAL", "").strip().lower() in ("1", "true", "yes"),
-                   help="本机私有视图：叠加 local 目录的私有课题与论文，输出到 <local-dir>/reports 与 site"
+                   help="本机私有视图：叠加 local 目录的私有论文，输出到 <local-dir>/reports 与 site"
                         "（也可设环境变量 AIVC_LOCAL=1）")
     p.add_argument("--local-dir", type=Path,
                    default=Path(os.environ.get("AIVC_LOCAL_DIR") or "local"),
@@ -247,16 +246,12 @@ def _run_news_rescore(cfg, args, data_dir, reports_dir) -> int:
     return 0
 
 
-def _local_topics(cfg, args):
-    return merge_topics(list(cfg.topics.topics), load_topics(Path(args.local_dir) / "topics.yaml"))
-
-
 def _site_kwargs(cfg, args, data_dir) -> dict:
-    """带 --local 时给 build_site 的叠加参数；不带时为空（只读公开库与公开课题）。"""
+    """带 --local 时给 build_site 的叠加参数；不带时为空（只读公开库）。"""
     if not args.local:
         return {}
     return {"papers": load_overlay(data_dir, Path(args.local_dir) / "data"),
-            "topics": _local_topics(cfg, args), "include_local": True}
+            "include_local": True}
 
 
 def _auto_build_site(cfg, args, data_dir, reports_dir) -> None:
@@ -279,8 +274,7 @@ def _run_weekly(cfg, args, data_dir, reports_dir) -> int:
             raise ValueError(f"--end 日期格式应为 YYYY-MM-DD：{args.end}") from None
     extra = {}
     if args.local:
-        extra = {"papers": load_overlay(data_dir, Path(args.local_dir) / "data"),
-                 "topics": report_topics(_local_topics(cfg, args))}
+        extra = {"papers": load_overlay(data_dir, Path(args.local_dir) / "data")}
     r = weekly.run_weekly(cfg, data_dir=data_dir, reports_dir=reports_dir, week=args.week, end=end, **extra)
     print(f"周：{r.week_id}（{r.start} ~ {r.end}，按 first_seen 划分）")
     print(f"新增 {r.n_total} 篇 / 已打分 {r.n_scored} / 未打分 {r.n_unscored}")
@@ -324,7 +318,7 @@ def _run_check_public(cfg, args, data_dir, reports_dir) -> int:
     root = Path(args.config_dir).resolve().parent
     issues, notes = publiccheck.run_checks(
         root=root, data_dir=data_dir, reports_dir=reports_dir, site_dir=args.site_dir,
-        local_dir=Path(args.local_dir), allowed_tags=cfg.pipeline.public.allowed_tags)
+        allowed_tags=cfg.pipeline.public.allowed_tags)
     for n in notes:
         print(n)
     if not issues:
@@ -486,11 +480,9 @@ def main(argv: list[str] | None = None) -> int:
         cfg = load_config(args.config_dir)
         data_dir, reports_dir = args.data_dir, args.reports_dir
         local_dir = Path(args.local_dir)
-        report_tp = None
         if args.local:
             reports_dir = local_dir / "reports"
             args.site_dir = local_dir / "site"
-            report_tp = report_topics(_local_topics(cfg, args))
             print(f"本机私有视图（--local）：报告输出到 {reports_dir}，网站输出到 {args.site_dir}")
         use_llm = not getattr(args, "no_llm", False)
         news_s = None
@@ -509,7 +501,7 @@ def main(argv: list[str] | None = None) -> int:
                 except Exception as e:  # noqa: BLE001  新闻失败不影响论文更新
                     print(f"警告：新闻步骤失败：{e}", file=sys.stderr)
             s = pipeline.run_update(cfg, data_dir=data_dir, reports_dir=reports_dir,
-                                    days=args.days, use_llm=use_llm, topics=report_tp,
+                                    days=args.days, use_llm=use_llm,
                                     pinned_news=pinned or None)
             if args.refresh_resources or cfg.pipeline.resources.run_with_update:
                 try:
@@ -522,7 +514,7 @@ def main(argv: list[str] | None = None) -> int:
             return _run_news_rescore(cfg, args, data_dir, reports_dir)
         elif args.command == "backfill":
             s = pipeline.run_backfill(cfg, data_dir=data_dir, reports_dir=reports_dir,
-                                      days=args.days, use_llm=use_llm, topics=report_tp)
+                                      days=args.days, use_llm=use_llm)
         elif args.command == "seed":
             src = args.source_dir or os.environ.get("AIVC_SEED_DIR") or cfg.sources.seed.source_dir
             if not src:
