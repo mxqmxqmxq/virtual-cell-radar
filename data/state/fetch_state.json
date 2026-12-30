@@ -3,6 +3,26 @@
     {
       "fetch_errors": {},
       "fetched": {
+        "arxiv": 16,
+        "biorxiv": 123,
+        "europepmc": 7,
+        "hf_papers": 55,
+        "openalex": 18
+      },
+      "incomplete": {},
+      "kept_after_filter": 35,
+      "llm_api_calls": 22,
+      "llm_errors": 0,
+      "n_duplicates": 13,
+      "n_new": 22,
+      "n_updated": 2,
+      "run_at": "2026-12-30T01:02:50.829146+00:00",
+      "since": "2026-12-28",
+      "until": "2026-12-30"
+    },
+    {
+      "fetch_errors": {},
+      "fetched": {
         "arxiv": 0,
         "biorxiv": 60,
         "europepmc": 1,
@@ -618,65 +638,43 @@
       "run_at": "2026-12-09T01:06:41.226051+00:00",
       "since": "2026-12-05",
       "until": "2026-12-09"
-    },
-    {
-      "fetch_errors": {
-        "hf_papers": "FetchError: hf_papers 2026-12-08: GET https://huggingface.co/api/daily_papers failed: HTTP 400"
-      },
-      "fetched": {
-        "arxiv": 0,
-        "biorxiv": 52,
-        "europepmc": 2,
-        "hf_papers": 0,
-        "openalex": 12
-      },
-      "incomplete": {},
-      "kept_after_filter": 17,
-      "llm_api_calls": 24,
-      "llm_errors": 8,
-      "n_duplicates": 12,
-      "n_new": 5,
-      "n_updated": 9,
-      "run_at": "2026-12-08T01:03:10.736833+00:00",
-      "since": "2026-12-05",
-      "until": "2026-12-08"
     }
   ],
   "sources": {
     "arxiv": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 0,
-      "last_run_at": "2026-12-29T01:32:52.325141+00:00",
-      "last_success_date": "2026-12-29"
+      "last_fetched": 16,
+      "last_run_at": "2026-12-30T01:02:50.829146+00:00",
+      "last_success_date": "2026-12-30"
     },
     "biorxiv": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 60,
-      "last_run_at": "2026-12-29T01:32:52.325141+00:00",
-      "last_success_date": "2026-12-29"
+      "last_fetched": 123,
+      "last_run_at": "2026-12-30T01:02:50.829146+00:00",
+      "last_success_date": "2026-12-30"
     },
     "europepmc": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 1,
-      "last_run_at": "2026-12-29T01:32:52.325141+00:00",
-      "last_success_date": "2026-12-29"
+      "last_fetched": 7,
+      "last_run_at": "2026-12-30T01:02:50.829146+00:00",
+      "last_success_date": "2026-12-30"
     },
     "hf_papers": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 21,
-      "last_run_at": "2026-12-29T01:32:52.325141+00:00",
-      "last_success_date": "2026-12-29"
+      "last_fetched": 55,
+      "last_run_at": "2026-12-30T01:02:50.829146+00:00",
+      "last_success_date": "2026-12-30"
     },
     "openalex": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 2,
-      "last_run_at": "2026-12-29T01:32:52.325141+00:00",
-      "last_success_date": "2026-12-29"
+      "last_fetched": 18,
+      "last_run_at": "2026-12-30T01:02:50.829146+00:00",
+      "last_success_date": "2026-12-30"
     }
   },
   "version": 1
