@@ -3,6 +3,28 @@
     {
       "fetch_errors": {},
       "fetched": {
+        "arxiv": 11,
+        "biorxiv": 145,
+        "europepmc": 24,
+        "hf_papers": 90,
+        "openalex": 205
+      },
+      "incomplete": {
+        "openalex": "OpenAlex 游标翻页需要 OPENALEX_API_KEY，仅保留首页结果"
+      },
+      "kept_after_filter": 105,
+      "llm_api_calls": 46,
+      "llm_errors": 0,
+      "n_duplicates": 56,
+      "n_new": 49,
+      "n_updated": 34,
+      "run_at": "2027-01-01T01:03:34.115042+00:00",
+      "since": "2026-12-30",
+      "until": "2027-01-01"
+    },
+    {
+      "fetch_errors": {},
+      "fetched": {
         "arxiv": 15,
         "biorxiv": 149,
         "europepmc": 8,
@@ -611,62 +633,42 @@
       "run_at": "2026-12-13T01:02:51.659986+00:00",
       "since": "2026-12-11",
       "until": "2026-12-13"
-    },
-    {
-      "fetch_errors": {},
-      "fetched": {
-        "arxiv": 28,
-        "biorxiv": 83,
-        "europepmc": 11,
-        "hf_papers": 250,
-        "openalex": 45
-      },
-      "incomplete": {},
-      "kept_after_filter": 36,
-      "llm_api_calls": 24,
-      "llm_errors": 8,
-      "n_duplicates": 9,
-      "n_new": 27,
-      "n_updated": 3,
-      "run_at": "2026-12-12T01:04:23.443518+00:00",
-      "since": "2026-12-05",
-      "until": "2026-12-12"
     }
   ],
   "sources": {
     "arxiv": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 15,
-      "last_run_at": "2026-12-31T01:33:03.722981+00:00",
-      "last_success_date": "2026-12-31"
+      "last_fetched": 11,
+      "last_run_at": "2027-01-01T01:03:34.115042+00:00",
+      "last_success_date": "2027-01-01"
     },
     "biorxiv": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 149,
-      "last_run_at": "2026-12-31T01:33:03.722981+00:00",
-      "last_success_date": "2026-12-31"
+      "last_fetched": 145,
+      "last_run_at": "2027-01-01T01:03:34.115042+00:00",
+      "last_success_date": "2027-01-01"
     },
     "europepmc": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 8,
-      "last_run_at": "2026-12-31T01:33:03.722981+00:00",
-      "last_success_date": "2026-12-31"
+      "last_fetched": 24,
+      "last_run_at": "2027-01-01T01:03:34.115042+00:00",
+      "last_success_date": "2027-01-01"
     },
     "hf_papers": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 75,
-      "last_run_at": "2026-12-31T01:33:03.722981+00:00",
-      "last_success_date": "2026-12-31"
+      "last_fetched": 90,
+      "last_run_at": "2027-01-01T01:03:34.115042+00:00",
+      "last_success_date": "2027-01-01"
     },
     "openalex": {
       "consecutive_failures": 0,
-      "last_error": null,
-      "last_fetched": 24,
-      "last_run_at": "2026-12-31T01:33:03.722981+00:00",
+      "last_error": "incomplete: OpenAlex 游标翻页需要 OPENALEX_API_KEY，仅保留首页结果",
+      "last_fetched": 205,
+      "last_run_at": "2027-01-01T01:03:34.115042+00:00",
       "last_success_date": "2026-12-31"
     }
   },
