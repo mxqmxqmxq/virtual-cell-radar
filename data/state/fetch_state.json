@@ -6,6 +6,28 @@
         "arxiv": 17,
         "biorxiv": 62,
         "europepmc": 26,
+        "hf_papers": 71,
+        "openalex": 223
+      },
+      "incomplete": {
+        "openalex": "OpenAlex 游标翻页需要 OPENALEX_API_KEY，仅保留首页结果"
+      },
+      "kept_after_filter": 99,
+      "llm_api_calls": 0,
+      "llm_errors": 0,
+      "n_duplicates": 99,
+      "n_new": 0,
+      "n_updated": 0,
+      "run_at": "2027-01-02T01:33:40.953620+00:00",
+      "since": "2026-12-30",
+      "until": "2027-01-02"
+    },
+    {
+      "fetch_errors": {},
+      "fetched": {
+        "arxiv": 17,
+        "biorxiv": 62,
+        "europepmc": 26,
         "hf_papers": 70,
         "openalex": 223
       },
@@ -610,28 +632,6 @@
       "run_at": "2026-12-16T01:03:36.696571+00:00",
       "since": "2026-12-12",
       "until": "2026-12-16"
-    },
-    {
-      "fetch_errors": {
-        "hf_papers": "FetchError: hf_papers 2026-12-15: GET https://huggingface.co/api/daily_papers failed: HTTP 400"
-      },
-      "fetched": {
-        "arxiv": 0,
-        "biorxiv": 88,
-        "europepmc": 4,
-        "hf_papers": 0,
-        "openalex": 57
-      },
-      "incomplete": {},
-      "kept_after_filter": 35,
-      "llm_api_calls": 24,
-      "llm_errors": 8,
-      "n_duplicates": 8,
-      "n_new": 27,
-      "n_updated": 4,
-      "run_at": "2026-12-15T01:03:44.230635+00:00",
-      "since": "2026-12-12",
-      "until": "2026-12-15"
     }
   ],
   "sources": {
@@ -639,35 +639,35 @@
       "consecutive_failures": 0,
       "last_error": null,
       "last_fetched": 17,
-      "last_run_at": "2027-01-02T01:03:51.379416+00:00",
+      "last_run_at": "2027-01-02T01:33:40.953620+00:00",
       "last_success_date": "2027-01-02"
     },
     "biorxiv": {
       "consecutive_failures": 0,
       "last_error": null,
       "last_fetched": 62,
-      "last_run_at": "2027-01-02T01:03:51.379416+00:00",
+      "last_run_at": "2027-01-02T01:33:40.953620+00:00",
       "last_success_date": "2027-01-02"
     },
     "europepmc": {
       "consecutive_failures": 0,
       "last_error": null,
       "last_fetched": 26,
-      "last_run_at": "2027-01-02T01:03:51.379416+00:00",
+      "last_run_at": "2027-01-02T01:33:40.953620+00:00",
       "last_success_date": "2027-01-02"
     },
     "hf_papers": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 70,
-      "last_run_at": "2027-01-02T01:03:51.379416+00:00",
+      "last_fetched": 71,
+      "last_run_at": "2027-01-02T01:33:40.953620+00:00",
       "last_success_date": "2027-01-02"
     },
     "openalex": {
       "consecutive_failures": 0,
       "last_error": "incomplete: OpenAlex 游标翻页需要 OPENALEX_API_KEY，仅保留首页结果",
       "last_fetched": 223,
-      "last_run_at": "2027-01-02T01:03:51.379416+00:00",
+      "last_run_at": "2027-01-02T01:33:40.953620+00:00",
       "last_success_date": "2026-12-31"
     }
   },
