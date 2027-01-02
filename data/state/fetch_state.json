@@ -3,6 +3,28 @@
     {
       "fetch_errors": {},
       "fetched": {
+        "arxiv": 17,
+        "biorxiv": 62,
+        "europepmc": 26,
+        "hf_papers": 70,
+        "openalex": 223
+      },
+      "incomplete": {
+        "openalex": "OpenAlex 游标翻页需要 OPENALEX_API_KEY，仅保留首页结果"
+      },
+      "kept_after_filter": 99,
+      "llm_api_calls": 11,
+      "llm_errors": 0,
+      "n_duplicates": 88,
+      "n_new": 11,
+      "n_updated": 24,
+      "run_at": "2027-01-02T01:03:51.379416+00:00",
+      "since": "2026-12-30",
+      "until": "2027-01-02"
+    },
+    {
+      "fetch_errors": {},
+      "fetched": {
         "arxiv": 11,
         "biorxiv": 145,
         "europepmc": 24,
@@ -610,67 +632,42 @@
       "run_at": "2026-12-15T01:03:44.230635+00:00",
       "since": "2026-12-12",
       "until": "2026-12-15"
-    },
-    {
-      "fetch_errors": {
-        "biorxiv": "FetchError: GET https://api.biorxiv.org/details/biorxiv/2026-12-12/2026-12-14/0 failed after 4 attempts: ReadTimeout: The read operation timed out",
-        "europepmc": "FetchError: GET https://www.ebi.ac.uk/europepmc/webservices/rest/search failed after 4 attempts: ReadTimeout: The read operation timed out",
-        "hf_papers": "FetchError: hf_papers 2026-12-14: GET https://huggingface.co/api/daily_papers failed: HTTP 400",
-        "openalex": "FetchError: GET https://api.openalex.org/works failed after 4 attempts: HTTP 503"
-      },
-      "fetched": {
-        "arxiv": 0,
-        "biorxiv": 0,
-        "europepmc": 0,
-        "hf_papers": 0,
-        "openalex": 0
-      },
-      "incomplete": {},
-      "kept_after_filter": 0,
-      "llm_api_calls": 24,
-      "llm_errors": 8,
-      "n_duplicates": 0,
-      "n_new": 0,
-      "n_updated": 0,
-      "run_at": "2026-12-14T01:04:20.159337+00:00",
-      "since": "2026-12-12",
-      "until": "2026-12-14"
     }
   ],
   "sources": {
     "arxiv": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 11,
-      "last_run_at": "2027-01-01T01:33:29.514366+00:00",
-      "last_success_date": "2027-01-01"
+      "last_fetched": 17,
+      "last_run_at": "2027-01-02T01:03:51.379416+00:00",
+      "last_success_date": "2027-01-02"
     },
     "biorxiv": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 145,
-      "last_run_at": "2027-01-01T01:33:29.514366+00:00",
-      "last_success_date": "2027-01-01"
+      "last_fetched": 62,
+      "last_run_at": "2027-01-02T01:03:51.379416+00:00",
+      "last_success_date": "2027-01-02"
     },
     "europepmc": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 24,
-      "last_run_at": "2027-01-01T01:33:29.514366+00:00",
-      "last_success_date": "2027-01-01"
+      "last_fetched": 26,
+      "last_run_at": "2027-01-02T01:03:51.379416+00:00",
+      "last_success_date": "2027-01-02"
     },
     "hf_papers": {
       "consecutive_failures": 0,
       "last_error": null,
-      "last_fetched": 90,
-      "last_run_at": "2027-01-01T01:33:29.514366+00:00",
-      "last_success_date": "2027-01-01"
+      "last_fetched": 70,
+      "last_run_at": "2027-01-02T01:03:51.379416+00:00",
+      "last_success_date": "2027-01-02"
     },
     "openalex": {
       "consecutive_failures": 0,
       "last_error": "incomplete: OpenAlex 游标翻页需要 OPENALEX_API_KEY，仅保留首页结果",
-      "last_fetched": 205,
-      "last_run_at": "2027-01-01T01:33:29.514366+00:00",
+      "last_fetched": 223,
+      "last_run_at": "2027-01-02T01:03:51.379416+00:00",
       "last_success_date": "2026-12-31"
     }
   },
